@@ -772,7 +772,8 @@ const UI = (() => {
     /* legend */
     const leg = $("#mapModal").querySelector(".map-legend");
     leg.innerHTML = DATA.nav.map(n =>
-      '<button class="chip" data-warp="' + n.id + '">' + n.label + "</button>").join("");
+      '<button class="chip" data-warp="' + n.id + '">' + n.label + "</button>").join("") +
+      '<button class="chip" data-room="1">Room view</button>';
     leg.querySelectorAll("button[data-warp]").forEach(b => {
       b.addEventListener("click", () => {
         const h = game.worldData.HOTSPOTS.find(h2 => h2.section === b.dataset.warp);
@@ -782,6 +783,15 @@ const UI = (() => {
           closeMap();
           toast("Warped to " + h.name);
         }
+      });
+    });
+    /* jump back to the starting room view */
+    leg.querySelectorAll("button[data-room]").forEach(b => {
+      b.addEventListener("click", () => {
+        game.warp(484, 330);
+        if (game.resetView) game.resetView();
+        closeMap();
+        toast("Back to the room");
       });
     });
     $("#mapModal .panel-close").focus();

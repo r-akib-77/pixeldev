@@ -12,6 +12,7 @@ const WORLD = (() => {
   const P = ART.P;
   const catFrames = ART.catFrames;
   const W = 960, H = 608;
+  const EXT_H = 720;          /* world height incl. the southern-shore extension */
 
   /* ---------------- layout constants ---------------- */
   const ROOM   = { x0: 248, y0: 120, x1: 792, y1: 464 };      /* interior floor */
@@ -288,9 +289,12 @@ const WORLD = (() => {
     A.R(g, 424, 54, 70, 44, "#0e1530");
     A.frame(g, 424, 54, 70, 44, "#3a2718");
     A.paintSkull(g, 449, 58, 2);
-    /* full team name on one line, bottom-aligned */
-    A.text3(g, 427, 81, "NULL", "#e8ecf8", 2);
-    A.text3(g, 461, 86, "POINTERS", "#e8ecf8", 1);
+    /* lettering — two scale-2 lines (2x larger than before), centered, with a
+       hard 1px dark shadow to the right; whole pixels, no smoothing */
+    A.text3(g, 445, 76, "NULL", "#060a18", 2);
+    A.text3(g, 444, 76, "NULL", "#e8ecf8", 2);
+    A.text3(g, 429, 87, "POINTERS", "#060a18", 2);
+    A.text3(g, 428, 87, "POINTERS", "#e8ecf8", 2);
     /* KEEP BUILDING */
     A.R(g, 496, 56, 68, 40, "#0e1530");
     A.frame(g, 496, 56, 68, 40, "#3a2718");
@@ -766,9 +770,10 @@ const WORLD = (() => {
     A.frame(g, 114, 352, 82, 82, P.wood3);
     A.R(g, 120, 358, 70, 70, "#101827");
     A.frame(g, 120, 358, 70, 70, "#1c2638");
-    A.text3(g, 136, 366, "RAKIB", P.gold, 2);
-    A.text3(g, 140, 383, "KHAT", P.gold, 2);
-    A.text3(g, 137, 400, ".DEV", "#e8ecf8", 2);
+    A.text3(g, 128, 363, "WELCOME", P.gold, 2);
+    A.text3(g, 148, 376, "TO", P.gold, 2);
+    A.text3(g, 136, 389, "RAKIB", P.gold, 2);
+    A.text3(g, 140, 402, "LAND", P.gold, 2);
     A.text3(g, 149, 417, ">>", P.cyan, 2);
     /* chalk dust */
     A.px(g, 128, 420, "rgba(240,244,255,.5)"); A.px(g, 132, 422, "rgba(240,244,255,.4)");
@@ -856,6 +861,59 @@ const WORLD = (() => {
     }
   }
 
+  /* ---------------- southern shore (camera-travel extension) ----------------
+     World rows 608..720, baked separately and drawn directly below the island
+     so the camera can pan down past the door without ever showing empty
+     space. Built from the same outdoor tiles: water, stone rim, grass with
+     mow stripes, tufts, flowers, stones and a landing path.                 */
+  function paintSouthShore(g){
+    const r = A.rng(311);
+    /* water channel under the island (local y 0..34) */
+    A.R(g, 0, 0, W, 36, P.water0);
+    for (let y = 0; y < 36; y += 1)
+      for (let x = 0; x < W; x += 1)
+        if (r() < 0.0022) A.px(g, x, y, P.water2);
+    for (let a = 0; a < 10; a++){
+      const gx = 30 + ((r() * 900) | 0), gy = 4 + ((r() * 24) | 0);
+      A.px(g, gx, gy, "#3f6fd1"); A.px(g, gx + 1, gy, "#24509e");
+    }
+    paintStone(g, 150, 20, 5); paintStone(g, 420, 24, 4);
+    paintStone(g, 560, 16, 5); paintStone(g, 850, 22, 4);
+    /* shore grass (local y 36..96) with the island's rim stones top and bottom */
+    A.R(g, 32, 36, 896, 60, P.grass0);
+    A.noiseFill(g, 32, 36, 896, 60, [P.grass1, P.grass2], 5, 0.16);
+    for (let y = 36; y < 96; y += 32) A.dither(g, 32, y, 896, 16, P.grassDark, 3, y);
+    const rim = y0 => {
+      for (let x = 30; x < 930; x += 6 + ((r() * 5) | 0)){
+        const s = 4 + ((r() * 4) | 0);
+        A.blob(g, x + s / 2, y0 + ((r() * 3) | 0) - 2, s / 2 + 1, s / 2, P.stone);
+        A.blob(g, x + s / 2, y0 + ((r() * 3) | 0) - 3, s / 2 - 1, s / 2 - 2, P.stoneLit);
+      }
+    };
+    rim(34); rim(94);
+    /* landing path below the pier, pier-step stone style */
+    for (let i = 0; i < 6; i++){
+      const sx = 612 + ((r() * 6) | 0), sy = 42 + i * 9;
+      A.blob(g, sx + 14, sy + 2, 8, 4, P.stone);
+      A.blob(g, sx + 14, sy + 1, 7, 3, P.stoneLit);
+    }
+    /* flowers, tufts and stones */
+    const fCols = [P.pink, P.gold, P.white, P.coral, "#a78bff"];
+    for (let i = 0; i < 14; i++)
+      paintFlower(g, 44 + ((r() * 870) | 0), 42 + ((r() * 46) | 0), fCols[(r() * fCols.length) | 0]);
+    for (let i = 0; i < 16; i++){
+      const x = 40 + ((r() * 880) | 0), y = 40 + ((r() * 50) | 0);
+      A.R(g, x, y, 1, 2, P.grass1); A.px(g, x + 1, y - 1, P.grass1);
+    }
+    for (let i = 0; i < 6; i++)
+      paintStone(g, 60 + ((r() * 840) | 0), 46 + ((r() * 42) | 0), 2 + ((r() * 2) | 0));
+    /* water below the shore + dark edge on the outer sides only (the top
+       seam joins the island's own bottom edge, so it gets no line) */
+    A.R(g, 0, 98, W, 14, P.water0);
+    A.R(g, 0, 0, 1, 112, "#08173b"); A.R(g, W - 1, 0, 1, 112, "#08173b");
+    A.R(g, 0, 111, W, 1, "#08173b");
+  }
+
   /* ================================================================
      BUILD
      ================================================================ */
@@ -928,6 +986,48 @@ const WORLD = (() => {
       paintStone(g, 120, 598, 5); paintStone(g, 320, 600, 4); paintStone(g, 452, 596, 5);
       paintStone(g, 680, 602, 5); paintStone(g, 940, 500, 6); paintStone(g, 210, 598, 4);
 
+      /* south-garden dressing — a stepping-stone path, tufts, small stones
+         and flower clusters below the room, in the same outdoor style, so the
+         bottom strip reads as part of the world instead of empty dark grass */
+      const sr = A.rng(47);
+      const southSkip = [
+        { x: 596, y: 496, w: 112, h: 108 },   /* pier + its lantern */
+        { x: 806, y: 240, w: 112, h: 296 },   /* porch deck */
+        { x: 706, y: 530, w: 48,  h: 42  },   /* resume signpost */
+        { x: 286, y: 500, w: 52,  h: 92  },   /* garden lantern */
+        { x: 186, y: 526, w: 66,  h: 48  }    /* south bush */
+      ];
+      const southFree = (x, y) => !southSkip.some(s =>
+        x > s.x - 4 && x < s.x + s.w + 4 && y > s.y - 4 && y < s.y + s.h + 4);
+      /* stepping-stone path along the south edge (pier-step stone style) */
+      for (let i = 0; i < 13; i++){
+        let sx = 236 + i * 27 + ((sr() * 5) | 0);
+        if (sx > 284 && sx < 328) sx += 48;   /* step around the garden lantern */
+        const sy = 570 + (i % 2 ? 7 : 0) + ((sr() * 3) | 0);
+        A.blob(g, sx + 5, sy + 2, 7, 4, P.stone);
+        A.blob(g, sx + 5, sy + 1, 6, 3, P.stoneLit);
+      }
+      /* flower clusters across the south strip */
+      let sPlaced = 0, sGuard = 0;
+      while (sPlaced < 26 && sGuard++ < 400){
+        const x = 232 + ((sr() * 690) | 0), y = 506 + ((sr() * 66) | 0);
+        if (!southFree(x, y)) continue;
+        paintFlower(g, x, y, fCols[(sr() * fCols.length) | 0]);
+        sPlaced++;
+      }
+      /* grass tufts (same 2px tuft style as paintGrassTufts) */
+      for (let i = 0; i < 22; i++){
+        const x = 232 + ((sr() * 690) | 0), y = 506 + ((sr() * 70) | 0);
+        if (!southFree(x, y)) continue;
+        A.R(g, x, y, 1, 2, P.grass1); A.px(g, x + 1, y - 1, P.grass1);
+      }
+      /* small stones sprinkled on the south grass */
+      for (let i = 0; i < 9; i++){
+        const x = 232 + ((sr() * 690) | 0), y = 508 + ((sr() * 64) | 0);
+        if (!southFree(x, y)) continue;
+        paintStone(g, x, y, 2 + ((sr() * 2) | 0));
+      }
+
       /* baked night vignette — focuses the eye, doesn't shift the palette */
       const vg = g.createRadialGradient(W / 2, H / 2 + 20, 240, W / 2, H / 2 + 20, 620);
       vg.addColorStop(0, "rgba(6,10,24,0)");
@@ -964,7 +1064,8 @@ const WORLD = (() => {
     }
 
     return {
-      canvas: worldCanvas, W, H, ROOM, HOUSE,
+      canvas: worldCanvas, W, H, EXT_H, ROOM, HOUSE,
+      ext: A.bake(W, EXT_H - H, paintSouthShore),
       SOLIDS, HOTSPOTS, WARP, GLOWS, WATERZONES, FIREFLY_ZONES, PETAL_ZONE,
       screens, cat, catPos, seeds
     };

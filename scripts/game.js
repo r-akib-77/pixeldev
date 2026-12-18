@@ -24,6 +24,13 @@ const GAME = (() => {
 
   let keys = new Set();
   let touchDir = null;             // "up"|"down"|"left"|"right"|null
+  let waterTile = null;            // 256x256 water tile used to fill any area outside the world
+  let followOn = false;            // camera follows the hero once they first move
+  let firstView = { x: 0, y: 0 };  // starting room view (unchanged from the old fixed camera)
+  let view = { top: 0, right: 0, bottom: 0, left: 0 }; /* UI bands (css px) the hero should stay clear of */
+  let camInit = false;             /* first touch frame snaps; later resizes ease */
+  let useFreeArea = false;         /* touch: center in the free area once the hero first moves */
+  const FOLLOW_RATE = 9;           /* lerp speed (1/s) — light easing, not a hard lock */
   let paused = false;
   let hidden = false;
   let reduced = false;
@@ -51,6 +58,7 @@ const GAME = (() => {
     data = WORLD.build();
     player.sprites = ART.buildCharSprites();
     bakeGlowSprites();
+    bakeWaterTile();
     player.shadow = ART.bake(26, 12, g => {
       const grd = g.createRadialGradient(13, 6, 1, 13, 6, 12);
       grd.addColorStop(0, "rgba(4,7,18,.45)");
@@ -77,6 +85,10 @@ const GAME = (() => {
       if (!hidden){ lastT = 0; if (!paused) start(); }
     });
     window.addEventListener("resize", resize);
+    /* mobile: address-bar show/hide and rotation must recompute bounds
+       (the eased follow absorbs them, so the view never jumps) */
+    window.addEventListener("orientationchange", resize);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
     resize();
     lastT = 0;
     start();
@@ -85,7 +97,12 @@ const GAME = (() => {
 
   function resize(){
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
+    /* measure the STAGE, never the canvas itself: the canvas carries a
+       pinned inline size (below) for a crisp 1:1 device-pixel mapping, and
+       with position:absolute + inset:0 that inline size wins over the
+       viewport — so the canvas's own rect goes stale and it would never
+       grow on maximize/fullscreen, leaving a black strip below it. */
+    const rect = canvas.parentElement.getBoundingClientRect();
     /* whole-pixel CSS size so backing store maps 1:1 to device pixels
        (a fractional CSS size makes the browser resample the whole canvas,
        which reads as softness on 125%/150% zoom displays) */
@@ -97,27 +114,52 @@ const GAME = (() => {
     /* keep CSS size pinned to the stage, independent of attribute size */
     canvas.style.width = cssW + "px";
     canvas.style.height = cssH + "px";
+    measureInsets();
     updateCamera();
+  }
+
+  /* free-area insets (touch only): the HUD/notch band at the top and the
+     d-pad + interact band at the bottom, measured once per resize (never
+     per frame) so the hero can be centered in the area not covered by UI.
+     Desktop keeps zero insets — its behavior is unchanged. */
+  function measureInsets(){
+    view.top = view.right = view.bottom = view.left = 0;
+    if (!isTouch() || !canvas) return;
+    const stage = canvas.getBoundingClientRect();
+    const fromTop = sel => {
+      const n = document.querySelector(sel);
+      if (!n) return 0;
+      const r = n.getBoundingClientRect();
+      return r.height ? Math.max(0, Math.round(r.bottom - stage.top)) : 0;
+    };
+    const fromBottom = sel => {
+      const n = document.querySelector(sel);
+      if (!n) return 0;
+      const r = n.getBoundingClientRect();
+      return r.height ? Math.max(0, Math.round(stage.bottom - r.top)) : 0;
+    };
+    view.top = Math.max(fromTop("#hud"), fromTop("#controls"), fromTop("#menuBtn"));
+    view.bottom = Math.max(fromBottom("#dpad"), fromBottom("#interactBtn"));
   }
 
   /* ---------------- camera ---------------- */
   function updateCamera(){
     const W = data.W, H = data.H;
+    const worldH = data.EXT_H || H;
     if (!isTouch()){
-      /* fit whole world, cover viewport but never crop the room */
+      /* fit whole world, cover viewport but never crop the room —
+         SCALE IS UNCHANGED; only the camera position now follows the hero */
       const cover = Math.max(cssW / W, cssH / H);
       const fit   = Math.min(cssW / W, cssH / H);
       const roomFit = Math.min(
         (cssW - 16) / (data.ROOM.x1 - data.ROOM.x0 + 60),
         (cssH - 16) / (data.ROOM.y1 - data.ROOM.y0 + 60)
       );
-      const s = Math.max(fit, Math.min(cover, roomFit));
-      cam.s = s;
-      cam.x = (W - cssW / s) / 2;
-      cam.y = (H - cssH / s) / 2;
-      /* never leave world bounds */
-      cam.x = Math.max(0, Math.min(W - cssW / s, cam.x));
-      cam.y = Math.max(0, Math.min(H - cssH / s, cam.y));
+      cam.s = Math.max(fit, Math.min(cover, roomFit));
+      /* starting view = the old fixed camera (room centered) */
+      firstView.x = (W - cssW / cam.s) / 2;
+      firstView.y = (H - cssH / cam.s) / 2;
+      if (!followOn){ cam.x = firstView.x; cam.y = firstView.y; }
     } else {
       /* mobile: zoom in a bit and follow the player */
       let s = Math.min(
@@ -127,15 +169,63 @@ const GAME = (() => {
       /* guarantee the world covers the viewport in both axes (no black voids) */
       s = Math.max(s, cssW / data.W, cssH / data.H);
       cam.s = s;
-      followPlayer();
+      followOn = true;
+      /* touch starts hero-centered, exactly as before; later resizes
+         (address bar, rotation) only re-clamp so the view never jumps */
+      if (!camInit){
+        const t2 = followTarget();
+        cam.x = t2[0]; cam.y = t2[1];
+        camInit = true;
+      }
     }
+    clampCam();
   }
-  function followPlayer(){
+  /* clamp to world bounds; if the world is smaller than the viewport on an
+     axis, center it on that axis. On touch (after first move) the bottom
+     bound is relaxed by the control-band height so the hero can always sit
+     above the d-pad — the water fill covers those extra rows, so no empty
+     space ever shows. Desktop bounds are unchanged. */
+  function clampCam(){
     const vw = cssW / cam.s, vh = cssH / cam.s;
-    let tx = player.x - vw / 2, ty = player.y - vh / 2 - 10;
-    tx = Math.max(0, Math.min(data.W - vw, tx));
-    ty = Math.max(0, Math.min(data.H - vh, ty));
-    cam.x = tx; cam.y = ty;
+    const worldH = (data.EXT_H || data.H) + ((isTouch() && useFreeArea) ? view.bottom / cam.s : 0);
+    cam.x = vw >= data.W ? (data.W - vw) / 2
+                         : Math.max(0, Math.min(data.W - vw, cam.x));
+    cam.y = vh >= worldH ? (worldH - vh) / 2
+                         : Math.max(0, Math.min(worldH - vh, cam.y));
+  }
+  /* where the camera wants to be: hero near the center of the screen.
+     Desktop: unchanged (screen center, -10 world px body offset).
+     Touch: centered in the FREE area between the HUD band and the
+     d-pad / interact band, so the hero is never hidden behind them. */
+  function followTarget(){
+    const vw = cssW / cam.s, vh = cssH / cam.s;
+    const worldH = (data.EXT_H || data.H) + ((isTouch() && useFreeArea) ? view.bottom / cam.s : 0);
+    let tx, ty;
+    if (isTouch() && useFreeArea){
+      const freeCx = (view.left + (cssW - view.right)) / 2;
+      const freeCy = (view.top + (cssH - view.bottom)) / 2;
+      tx = player.x - freeCx / cam.s;
+      ty = player.y - freeCy / cam.s - 10;
+    } else {
+      tx = player.x - vw / 2;
+      ty = player.y - vh / 2 - 10;   /* hero's body sits just under center */
+    }
+    if (vw >= data.W) tx = (data.W - vw) / 2;
+    else tx = Math.max(0, Math.min(data.W - vw, tx));
+    if (vh >= worldH) ty = (worldH - vh) / 2;
+    else ty = Math.max(0, Math.min(worldH - vh, ty));
+    return [tx, ty];
+  }
+  /* eased follow — reduced motion snaps almost instantly */
+  function updateFollow(dt){
+    if (!followOn) return;
+    const t2 = followTarget();
+    const k = reduced ? 1 : 1 - Math.exp(-dt * FOLLOW_RATE);
+    cam.x += (t2[0] - cam.x) * k;
+    cam.y += (t2[1] - cam.y) * k;
+    if (Math.abs(t2[0] - cam.x) < 0.02) cam.x = t2[0];
+    if (Math.abs(t2[1] - cam.y) < 0.02) cam.y = t2[1];
+    clampCam();
   }
   function isTouch(){ return document.body.classList.contains("touch"); }
 
@@ -223,6 +313,8 @@ const GAME = (() => {
   function unlockFirstMove(){
     if (movedOnce) return;
     movedOnce = true;
+    followOn = true;                 /* the camera starts following on first step */
+    useFreeArea = true;              /* touch: hero centers in the free area from here on */
     try { localStorage.setItem("pixeldev.ach.first", "1"); } catch (e) {}
   }
 
@@ -270,6 +362,25 @@ const GAME = (() => {
     };
   }
 
+  /* water tile — same style as the world's water (base + sparse noise +
+     moon glints). Tiled into any area the camera sees outside the world,
+     so a letterboxed axis can never show an empty strip. */
+  function bakeWaterTile(){
+    const P = ART.P;
+    waterTile = ART.bake(256, 256, g => {
+      g.fillStyle = P.water0; g.fillRect(0, 0, 256, 256);
+      const r = ART.rng(303);
+      for (let y = 0; y < 256; y += 1)
+        for (let x = 0; x < 256; x += 1)
+          if (r() < 0.0022){ g.fillStyle = P.water2; g.fillRect(x, y, 1, 1); }
+      for (let a = 0; a < 6; a++){
+        const gx = 10 + ((r() * 236) | 0), gy = 10 + ((r() * 236) | 0);
+        g.fillStyle = "#3f6fd1"; g.fillRect(gx, gy, 1, 1);
+        g.fillStyle = "#24509e"; g.fillRect(gx + 1, gy, 1, 1);
+      }
+    });
+  }
+
   let glowWarm = null, glowCool = null, glowFirefly = null, petalSprite = null;
   function bakeGlowSprites(){
     glowWarm = ART.glowSpriteRGBA(96, "255,180,84");
@@ -303,8 +414,33 @@ const GAME = (() => {
     const ox = Math.round(cam.x * s) / s, oy = Math.round(cam.y * s) / s;
     ctx.setTransform(s, 0, 0, s, -ox * s, -oy * s);
 
-    /* static world */
+    /* static world + southern-shore extension (camera travel below the door) */
     ctx.drawImage(data.canvas, 0, 0);
+    if (data.ext) ctx.drawImage(data.ext, 0, data.H);
+
+    /* fill anything outside the world with tiled water, so a letterboxed
+       axis can never show an empty strip */
+    if (waterTile){
+      const vw = cssW / cam.s, vh = cssH / cam.s;
+      const worldH = data.EXT_H || data.H;
+      const x0 = ox, y0 = oy, x1 = ox + vw, y1 = oy + vh;
+      const rects = [];
+      if (y1 > worldH) rects.push([x0, worldH, x1, y1]);
+      if (y0 < 0) rects.push([x0, y0, x1, 0]);
+      if (x0 < 0) rects.push([x0, y0, 0, y1]);
+      if (x1 > data.W) rects.push([data.W, y0, x1, y1]);
+      for (const rc of rects){
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rc[0], rc[1], rc[2] - rc[0], rc[3] - rc[1]);
+        ctx.clip();
+        const tx0 = Math.floor(rc[0] / 256) * 256, ty0 = Math.floor(rc[1] / 256) * 256;
+        for (let ty = ty0; ty < rc[3]; ty += 256)
+          for (let tx = tx0; tx < rc[2]; tx += 256)
+            ctx.drawImage(waterTile, tx, ty);
+        ctx.restore();
+      }
+    }
 
     /* ---- water shimmer ---- */
     if (!reduced){
@@ -398,7 +534,7 @@ const GAME = (() => {
       elapsed += dt;
       move(dt);
       checkNear();
-      if (isTouch()) followPlayer();
+      updateFollow(dt);
       /* fx timers */
       if (!reduced){
         catT += dt; if (catT > 1.4){ catT = 0; catFrame = 1 - catFrame; }
@@ -448,8 +584,15 @@ const GAME = (() => {
     warp(x, y){
       const p = WORLD.findFree(data, x, y);
       player.x = p[0]; player.y = p[1];
-      if (isTouch()) followPlayer();
+      followOn = true;               /* the camera glides to the new spot */
+      useFreeArea = true;
       SND.sfx.warp();
+    },
+    /** back to the starting room view (used by the map's "Room view" chip) */
+    resetView(){
+      followOn = false;
+      cam.x = firstView.x; cam.y = firstView.y;
+      clampCam();
     },
     /** register hotspot callbacks */
     on(h){ Object.assign(cb, h); }

@@ -75,7 +75,7 @@ body.touch #dpad{display:grid}
   border:2px solid #2e57a8;color:var(--gold);
   box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
   transition:transform .1s, border-color .15s, box-shadow .15s;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  touch-action:none;-webkit-tap-highlight-color:transparent;
 }
 #interactBtn .ic{width:30px;height:30px;margin:auto}
 body.touch #interactBtn{display:grid;place-items:center}
