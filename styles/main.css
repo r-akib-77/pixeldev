@@ -264,20 +264,6 @@ body.modal-open #backdrop{display:block;animation:fade .2s ease-out}
   font-size:12.5px;font-weight:600;text-align:center;
   box-shadow:var(--shadow-pop);animation:pop .2s ease-out;
 }
-#tip{
-  position:absolute;z-index:45;
-  left:50%;bottom:76px;transform:translateX(-50%);
-  display:flex;align-items:center;gap:12px;
-  max-width:min(92vw,520px);
-  background:rgba(11,20,40,.94);border:1px solid var(--line);
-  border-radius:var(--r-md);padding:11px 8px 11px 15px;
-  font-size:12.5px;color:var(--ink-dim);
-  box-shadow:var(--shadow-pop);
-}
-#tip b{color:var(--ink)}
-#tip kbd{font-family:var(--font-mono);font-size:10px;font-weight:800;background:#f2f5ff;color:#0b1224;border-radius:4px;padding:1px 5px 2px;box-shadow:0 2px 0 #9aa7c9}
-#tip .tip-x{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink-faint);border:1px solid transparent}
-#tip .tip-x:hover{color:var(--ink);border-color:var(--line)}
 
 /* ---------------- boot overlay ---------------- */
 #boot{position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .4s}
@@ -300,7 +286,18 @@ body.modal-open #backdrop{display:block;animation:fade .2s ease-out}
 
 /* ---------- about ---------- */
 .about-wrap{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
-.about-left canvas{width:128px;height:128px;border-radius:12px;border:1px solid #33518f;box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(92,200,255,.2)}
+/* real-photo avatar in a pixel frame (smooth render — never pixelated) */
+.about-photo{
+  position:relative;
+  width:128px;height:128px;
+  border:4px solid var(--line);
+  background:var(--navy);
+  box-shadow:4px 4px 0 rgba(4,7,18,.55);
+}
+.about-photo img{display:block;width:100%;height:100%;image-rendering:auto}
+.about-photo::before,.about-photo::after{content:"";position:absolute;width:4px;height:4px}
+.about-photo::before{top:-4px;left:-4px;background:var(--cyan)}
+.about-photo::after{bottom:-4px;right:-4px;background:var(--gold)}
 .about-name{font-size:21px;font-weight:800;letter-spacing:.3px}
 .about-role{font-size:13px;color:var(--cyan);font-weight:700;letter-spacing:.4px;margin-top:1px}
 .about-loc{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-dim);margin-top:5px}
@@ -403,7 +400,7 @@ body.modal-open #backdrop{display:block;animation:fade .2s ease-out}
 /* narrow screens inside panels */
 @media (max-width:560px){
   .about-wrap{grid-template-columns:1fr}
-  .about-left canvas{width:108px;height:108px}
+  .about-photo{width:108px;height:108px}
   .proj-card{flex-direction:column}
   .proj-thumb{width:100%;height:auto;aspect-ratio:96/64}
   .resume-wrap{grid-template-columns:1fr}

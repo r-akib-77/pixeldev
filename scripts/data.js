@@ -33,15 +33,19 @@ const DATA = {
   skills: [
     {
       category: "Programming Languages",
-      items: ["JavaScript", "TypeScript", "C", "C++"]
+      items: ["JavaScript", "TypeScript", "C", "C++", "PHP", "Python"]
     },
     {
       category: "Frontend Development",
       items: ["React.js", "Next.js", "Firebase", "Tailwind CSS", "shadcn/ui"]
     },
     {
+      category: "CMS & Platforms",
+      items: ["WordPress", "WooCommerce", "Elementor"]
+    },
+    {
       category: "Backend Development",
-      items: ["Node.js", "Express.js", "Next.js API Routes"]
+      items: ["Node.js", "Express.js", "Next.js API Routes", "Laravel", "FastAPI"]
     },
     {
       category: "Databases & ORMs",
@@ -50,6 +54,14 @@ const DATA = {
     {
       category: "DevOps & Deployment",
       items: ["Git", "GitHub Actions", "CI/CD Pipelines", "Docker", "Vercel"]
+    },
+    {
+      category: "Testing",
+      items: ["Jest", "Postman", "PHPUnit", "Pytest", "Cypress"]
+    },
+    {
+      category: "Automation",
+      items: ["n8n"]
     },
     {
       category: "CS Fundamentals",
@@ -119,6 +131,7 @@ const DATA = {
       id: "brittrade",
       name: "BritTrade",
       url: "https://brittrade.britsync.co.uk/",
+      repo: "https://github.com/r-akib-77/britTrade",
       desc: "Automated crypto trading signals and an AI-powered futures trading platform.",
       tags: ["React", "Vite"],
       thumb: "brittrade"
@@ -144,29 +157,9 @@ const DATA = {
   /* ---------------- achievements (honest, no fabricated stats) ---------------- */
   achievements: [
     {
-      icon: "cap", title: "Competitive Programming",
-      desc: "Ongoing algorithm practice — arrays, graphs, DP and friends.",
-      meta: "Ongoing"
-    },
-    {
-      icon: "users", title: "Null Pointers",
-      desc: "Team participation — hackathons and projects built together with friends.",
-      meta: "Team"
-    },
-    {
-      icon: "code", title: "Web Development",
-      desc: "Multiple real-world projects shipped as live sites.",
-      meta: "Projects"
-    },
-    {
-      icon: "chart", title: "Learning",
-      desc: "AI · Automation · DevOps — steadily widening the toolkit.",
-      meta: "Ongoing"
-    },
-    {
-      icon: "ball", title: "Football",
-      desc: "Play · Practice · Team.",
-      meta: "For fun"
+      icon: "trophy", title: "ICPC 2026 Preliminary Round",
+      desc: "Ranked 367 overall in Bangladesh in the ICPC 2026 preliminary round as part of team TC_Null_Pointers.",
+      meta: "Rank 367"
     }
   ],
 
@@ -203,12 +196,15 @@ const DATA = {
     { id: "first", icon: "play", title: "First Steps",  desc: "Move around the world for the first time." },
     { id: "visit", icon: "map",  title: "Explorer",    desc: "Open six different sections." },
     { id: "night", icon: "sound",title: "Night Owl",   desc: "Turn on the sound and enjoy the night." },
-    { id: "read",  icon: "blog", title: "Bookworm",    desc: "Spend a while in the reading corner." },
+    { id: "read",  icon: "blog", title: "Bookworm",    desc: "Spend a while in the CP Arena." },
     { id: "hello", icon: "mail", title: "Hello World", desc: "Reach out through the contact screen." }
   ],
 
-  /* ---------------- blog (clearly-labelled SAMPLE content) ----------------
-     Replace these entries with real posts. sample:true marks them.        */
+  /* ---------------- blog (HIDDEN — old sample posts kept for later restore) ----------------
+     The visible section was replaced by "CP Arena". To bring the Blog back:
+     uncomment the block below and restore the old post cards in the
+     `blog` renderer inside scripts/ui.js.                                      */
+  /*
   blogNote: "The posts below are sample content so you can preview the layout. Replace the `blog` list in scripts/data.js with real articles.",
   blog: [
     {
@@ -240,14 +236,37 @@ const DATA = {
       body: "This is sample content. Walk through how the store came together: the stack, the decisions, what you'd do differently."
     }
   ],
+  */
+
+  /* ---------------- CP Arena — competitive programming topics ---------------- */
+  cpTopics: [
+    {
+      category: "Data Structures",
+      items: ["Stack", "Queue", "Heap (Priority Queue)", "Linked List", "Array", "String", "Tree", "DSU"]
+    },
+    {
+      category: "Algorithms",
+      items: ["Dynamic Programming (DP)", "Graph (BFS, DFS)", "Sorting", "Binary Search", "Recursion", "Greedy", "Number Theory"]
+    },
+    {
+      category: "Programming Concepts",
+      items: ["OOP"]
+    }
+  ],
+
+  /* judge profiles — set `url` for each to enable the link (empty = placeholder) */
+  cpJudges: [
+    { name: "Codeforces", url: "" },
+    { name: "CodeChef",   url: "" },
+    { name: "AtCoder",    url: "" },
+    { name: "LeetCode",   url: "" }
+  ],
 
   /* ---------------- resume ----------------
      Drop your real PDF at assets/resume.pdf — the panel detects it and
-     enables the download / view buttons automatically. Until then it
-     shows an honest placeholder state.                                  */
+     enables the download / view buttons automatically.                    */
   resume: {
-    file: "assets/resume.pdf",
-    note: "No resume PDF was found in the site assets yet. Add your file at assets/resume.pdf and refresh this page — the buttons below will enable automatically."
+    file: "assets/resume.pdf"
   },
 
   /* ---------------- contact (real details, live links) -- */
@@ -267,7 +286,7 @@ const DATA = {
     { id: "skills",       label: "Skills",       full: "Skills",       icon: "gear",    accent: "#5cc8ff" },
     { id: "projects",     label: "Projects",     full: "Projects",     icon: "folder",  accent: "#ffd24a" },
     { id: "achievements", label: "Achievements", full: "Achievements", icon: "trophy",  accent: "#ffd24a", short: "Achiev." },
-    { id: "blog",         label: "Blog",         full: "Blog",         icon: "blog",    accent: "#7fe07f" },
+    { id: "blog",         label: "CP Arena",    full: "CP Arena",     icon: "blog",    accent: "#7fe07f" },
     { id: "resume",       label: "Resume",       full: "Resume",       icon: "resume",  accent: "#5cc8ff" },
     { id: "contact",      label: "Contact",      full: "Contact",      icon: "mail",    accent: "#ff7a6b" }
   ]

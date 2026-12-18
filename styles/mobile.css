@@ -8,7 +8,6 @@
 body.touch #navbar{display:none}
 body.touch .ctl-btn.wide .ctl-label{display:none}
 body.touch .ctl-btn.wide{padding:0;width:38px;justify-content:center}
-body.touch #tip{top:max(62px, calc(env(safe-area-inset-top) + 56px));bottom:auto;left:50%;transform:translateX(-50%);max-width:min(92vw,360px)}
 body.touch #toast{left:auto;right:max(14px, env(safe-area-inset-right));transform:none;bottom:170px;max-width:min(70vw,300px);text-align:left}
 
 /* ---------- compact HUD ---------- */

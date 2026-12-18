@@ -659,7 +659,10 @@ const ART = (() => {
 
   /* ================= CONTACT SCENE (320x170) ================= */
   function contactScene(){
-    return bake(320, 170, g => {
+    /* baked at 2x so every art pixel is a uniform 2x2 block — the panel
+       then upscales it ~1.14x instead of ~2.28x, which reads much clearer */
+    return bake(640, 340, g => {
+      g.scale(2, 2);
       /* sunset sky */
       const sky = g.createLinearGradient(0, 0, 0, 108);
       sky.addColorStop(0, "#141a4a"); sky.addColorStop(0.45, "#3d2a68");

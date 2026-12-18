@@ -86,8 +86,11 @@ const GAME = (() => {
   function resize(){
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    cssW = Math.max(1, rect.width);
-    cssH = Math.max(1, rect.height);
+    /* whole-pixel CSS size so backing store maps 1:1 to device pixels
+       (a fractional CSS size makes the browser resample the whole canvas,
+       which reads as softness on 125%/150% zoom displays) */
+    cssW = Math.max(1, Math.round(rect.width));
+    cssH = Math.max(1, Math.round(rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
@@ -345,7 +348,7 @@ const GAME = (() => {
     const f = [ "idle", "a", "idle", "b" ][player.frameIdx];
     /* drawn a touch larger (4/3) than the baked 12x20 sprite for presence */
     const pw = 16, ph = 26;
-    ctx.drawImage(player.shadow, player.x - 14, player.y - 4, 28, 12);
+    ctx.drawImage(player.shadow, Math.round(player.x - 14), Math.round(player.y - 4), 28, 12);
     ctx.drawImage(spr[f], Math.round(player.x - pw / 2), Math.round(player.y - ph + 1), pw, ph);
 
     /* ---- fireflies + petals ---- */

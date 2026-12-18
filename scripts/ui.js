@@ -49,7 +49,6 @@ const UI = (() => {
       onNear: spot => updateNear(spot),
       onFrame: () => tickPositions()
     });
-    if (!LS.get("pixeldev.tutorial")) showTip();
   }
 
   /* ================================================================
@@ -89,7 +88,8 @@ const UI = (() => {
       const b = spotEls[h.id];
       if (!b) continue;
       const p = game.toScreen(h.lx, h.ly);
-      b.style.transform = "translate(-50%,-50%) translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px)";
+      /* whole-pixel CSS positions keep the labels crisp */
+      b.style.transform = "translate(-50%,-50%) translate(" + Math.round(p.x) + "px," + Math.round(p.y) + "px)";
       b.style.left = "0"; b.style.top = "0";
       b.style.right = "auto"; b.style.bottom = "auto";
     }
@@ -100,8 +100,8 @@ const UI = (() => {
       const r = b.getBoundingClientRect();
       const host = $("#hotspots").getBoundingClientRect();
       pr.style.transform = "translate(-50%,-100%) translate(" +
-        (r.left - host.left + r.width / 2).toFixed(1) + "px," +
-        (r.top - host.top - 8).toFixed(1) + "px)";
+        Math.round(r.left - host.left + r.width / 2) + "px," +
+        Math.round(r.top - host.top - 8) + "px)";
     }
   }
 
@@ -229,9 +229,14 @@ const UI = (() => {
   /* ================================================================
      PANELS (shared between desktop modal + mobile sheet)
      ================================================================ */
+  /* the Certifications panel opens from its world hotspot / map pin only —
+     it is intentionally not part of the navbar */
+  const EXTRA_PANELS = [
+    { id: "certifications", label: "Certifications", full: "Certifications", icon: "cap", accent: "#a78bff" }
+  ];
   function buildPanels(){
     const wrap = $("#panels");
-    for (const n of DATA.nav){
+    for (const n of DATA.nav.concat(EXTRA_PANELS)){
       const head = el("div", "panel-head");
       head.innerHTML =
         '<span class="panel-ico" style="color:' + n.accent + '">' + ico(n.icon) + "</span>" +
@@ -284,7 +289,8 @@ const UI = (() => {
     p.querySelector(".panel-body").scrollTop = 0;
     p.querySelector(".panel-close").focus({ preventScroll: true });
     SND.sfx.open();
-    announce((DATA.nav.find(n => n.id === section) || {}).full + " opened");
+    const hit = DATA.nav.find(n => n.id === section) || EXTRA_PANELS.find(n => n.id === section);
+    announce((hit ? hit.full : section) + " opened");
   }
 
   function closePanel(){
@@ -339,7 +345,38 @@ const UI = (() => {
     "Docker":          { icon:"box" },
     "Vercel":          { icon:"tri" },
     "Data Structures and Algorithms (DSA)": { bg:"#2b4a8f", fg:"#fff", lab:"DSA" },
-    "Problem Solving": { bg:"#ffd24a", fg:"#4a3200", lab:"PS" }
+    "Problem Solving": { bg:"#ffd24a", fg:"#4a3200", lab:"PS" },
+    "PHP":             { bg:"#777bb4", fg:"#fff",    lab:"PHP" },
+    "Python":          { bg:"#3776ab", fg:"#ffd43b", lab:"PY" },
+    "WordPress":       { icon:"wordpress" },
+    "WooCommerce":      { icon:"woocommerce" },
+    "Elementor":        { icon:"elementor" },
+    "Laravel":         { bg:"#ff2d20", fg:"#fff",    lab:"LV" },
+    "FastAPI":         { icon:"zap" },
+    "n8n":             { icon:"n8n" },
+    /* CP Arena topics */
+    "Stack":                    { bg:"#2b4a8f", fg:"#fff",    lab:"ST" },
+    "Queue":                    { bg:"#5cc8ff", fg:"#0c1a33", lab:"Q" },
+    "Heap (Priority Queue)":    { bg:"#ff9f43", fg:"#2a1500", lab:"HP" },
+    "Linked List":              { bg:"#a78bff", fg:"#fff",    lab:"LL" },
+    "Array":                    { bg:"#4a7dff", fg:"#fff",    lab:"AR" },
+    "String":                   { bg:"#f6c979", fg:"#2a1500", lab:"STR" },
+    "Tree":                     { bg:"#7fe07f", fg:"#0a2a05", lab:"TR" },
+    "DSU":                      { bg:"#a78bff", fg:"#fff",    lab:"DSU" },
+    "Dynamic Programming (DP)": { bg:"#ffd24a", fg:"#4a3200", lab:"DP" },
+    "Graph (BFS, DFS)":         { bg:"#5cc8ff", fg:"#0c1a33", lab:"GR" },
+    "Sorting":                  { bg:"#c9832f", fg:"#fff",    lab:"SRT" },
+    "Binary Search":            { bg:"#7fe07f", fg:"#0a2a05", lab:"BS" },
+    "Recursion":                { icon:"loop" },
+    "Greedy":                   { bg:"#ff7a6b", fg:"#fff",    lab:"GD" },
+    "Number Theory":            { bg:"#5cc8ff", fg:"#0c1a33", lab:"NT" },
+    "OOP":                      { bg:"#2f6bff", fg:"#fff",    lab:"OOP" },
+    /* Testing tools */
+    "Jest":                     { bg:"#c21325", fg:"#fff",    lab:"JT" },
+    "Postman":                  { bg:"#ff6c37", fg:"#fff",    lab:"PM" },
+    "PHPUnit":                  { bg:"#7fe07f", fg:"#0a2a05", lab:"PU" },
+    "Pytest":                   { bg:"#3776ab", fg:"#ffd43b", lab:"PT" },
+    "Cypress":                  { bg:"#2a2f44", fg:"#69d100", lab:"CY" }
   };
 
   const RENDER = {
@@ -348,7 +385,9 @@ const UI = (() => {
       body.innerHTML = "";
       const wrap = el("div", "about-wrap");
       wrap.innerHTML =
-        '<div class="about-left"><canvas id="aboutArt" width="64" height="64"></canvas></div>' +
+        '<div class="about-left"><div class="about-photo">' +
+          '<img src="assets/about-photo.webp" alt="Rakib" width="800" height="800" loading="lazy">' +
+        "</div></div>" +
         '<div class="about-right">' +
           '<div class="about-name">' + pr.name + '</div>' +
           '<div class="about-role">' + pr.role + '</div>' +
@@ -359,8 +398,6 @@ const UI = (() => {
           '<a class="btn primary" href="mailto:' + DATA.contact.email + '" id="aboutCta">' + ico("mail") + "Let's Connect" + '</a>' +
         '</div>';
       body.appendChild(wrap);
-      const c = wrap.querySelector("#aboutArt");
-      c.getContext("2d").drawImage(ART.aboutPortrait(), 0, 0);
       const int = wrap.querySelector(".about-int");
       int.className = "about-int";
       pr.interests.forEach(i => {
@@ -407,6 +444,7 @@ const UI = (() => {
           '<div class="proj-actions">' +
             (pr.url ? '<a class="btn sm" href="' + pr.url + '" target="_blank" rel="noopener noreferrer" aria-label="Open live demo of ' + pr.name + '">' + ico("ext") + "Live demo</a>"
                     : '<span class="chip gray">' + ico("heart") + "Featured build</span>") +
+            (pr.repo ? '<a class="btn sm ghost" href="' + pr.repo + '" target="_blank" rel="noopener noreferrer" aria-label="View source code of ' + pr.name + ' on GitHub">' + ico("github") + "GitHub</a>" : "") +
             '<button class="btn sm ghost" data-details="' + pr.id + '">' + ico("play") + "Details</button>" +
           "</div></div>";
         card.querySelector(".proj-thumb").getContext("2d").drawImage(ART.thumb(pr.thumb), 0, 0);
@@ -421,18 +459,30 @@ const UI = (() => {
       more.style.marginTop = "16px";
       more.setAttribute("aria-label", "View all projects on the earlier portfolio (opens in a new tab)");
       body.appendChild(more);
-      const note = el("div", "note",
-        ico("zap") + "<span>Repository links are added only for projects with public repos — none are linked above unless supplied in <b>scripts/data.js</b>.</span>");
-      note.style.marginTop = "10px";
-      body.appendChild(note);
     },
 
     achievements(body){
       body.innerHTML = "";
 
+      /* achievements — from scripts/data.js (ICPC only) */
+      const agrid = el("div", "ach-grid");
+      DATA.achievements.forEach(a => {
+        const card = el("div", "card ach-card");
+        card.innerHTML =
+          '<span class="ach-ic" style="color:' + accentFor(a.icon) + '">' + ico(a.icon) + "</span>" +
+          '<div class="ach-info"><div class="ach-title">' + a.title + "</div>" +
+          '<p class="ach-desc">' + a.desc + "</p>" +
+          '<span class="chip gray">' + a.meta + "</span></div>";
+        agrid.appendChild(card);
+      });
+      body.appendChild(agrid);
+    },
+
+    certifications(body){
+      body.innerHTML = "";
+
       /* HackerRank skill certificates — real awards, link out to verify */
       if (DATA.certificates && DATA.certificates.length){
-        body.appendChild(el("h3", "sect-h", "Certifications"));
         body.appendChild(el("div", "note info",
           ico("cap") + "<span>" + DATA.certificates.length + " HackerRank skill certificates — each card opens the official certificate page.</span>"));
         const cgrid = el("div", "ach-grid");
@@ -452,52 +502,44 @@ const UI = (() => {
         body.appendChild(cgrid);
       }
 
-      body.appendChild(el("h3", "sect-h", "In-Game Achievements"));
-      body.appendChild(el("div", "note info",
-        ico("play") + "<span>These unlock by actually exploring this little world — progress is saved in your browser only.</span>"));
-      const list = el("div", "game-ach");
-      DATA.gameAchievements.forEach(a => {
-        const done = LS.get("pixeldev.ach." + a.id) === "1";
-        const row = el("div", "card game-ach-row" + (done ? " done" : ""));
-        row.innerHTML =
-          '<span class="ach-ic" style="color:' + (done ? "#ffd24a" : "#3a4a74") + '">' + ico(a.icon) + "</span>" +
-          '<div class="ach-info"><div class="ach-title">' + a.title + "</div><p class=\"ach-desc\">" + a.desc + "</p></div>" +
-          (done ? '<span class="chip ok">' + ico("check" ) + "Unlocked</span>" : '<span class="chip gray">Locked</span>');
-        list.appendChild(row);
-      });
-      /* progress bar for explorer */
-      const exp = el("div", "game-ach-progress");
-      exp.innerHTML = '<span>Sections visited: <b>' + openedSections.size + " / " + DATA.nav.length + "</b></span>" +
-        '<span class="xp big"><i style="width:' + Math.round(openedSections.size / DATA.nav.length * 100) + '%"></i></span>';
-      exp.setAttribute("aria-label", "Sections visited " + openedSections.size + " of " + DATA.nav.length);
-      list.appendChild(exp);
-      body.appendChild(list);
     },
 
     blog(body){
       body.innerHTML = "";
-      body.appendChild(el("div", "note", ico("zap") + "<span>" + DATA.blogNote + "</span>"));
-      const list = el("div", "blog-list");
-      DATA.blog.forEach(post => {
-        const card = el("article", "card clickable blog-card");
-        card.innerHTML =
-          '<canvas class="blog-thumb" width="64" height="48"></canvas>' +
-          '<div class="blog-info">' +
-            '<div class="blog-title">' + post.title + '</div>' +
-            '<div class="blog-meta">' + post.date + ' <span class="chip warn">Sample</span></div>' +
-            '<p class="blog-excerpt">' + post.excerpt + "</p>" +
-          "</div>" +
-          '<span class="blog-go">' + ico("chev-r") + "</span>";
-        card.querySelector(".blog-thumb").getContext("2d").drawImage(blogThumb(post), 0, 0);
-        card.setAttribute("role", "button");
-        card.setAttribute("tabindex", "0");
-        card.setAttribute("aria-label", "Read sample post: " + post.title);
-        const open = () => blogReader(post);
-        card.addEventListener("click", open);
-        card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
-        list.appendChild(card);
+      /* team name — same title style as the achievements entry */
+      body.appendChild(el("div", "ach-title", "Null_Pointers"));
+      /* topic groups — same tile styling as the Skills section */
+      DATA.cpTopics.forEach(cat => {
+        body.appendChild(el("h3", "sect-h", cat.category));
+        const grid = el("div", "skills-grid");
+        cat.items.forEach(item => {
+          const m = SKILL_META[item] || { lab: item.slice(0, 2).toUpperCase() };
+          const t = el("div", "skill-tile");
+          if (m.icon){
+            t.innerHTML = '<span class="sk-ic">' + ico(m.icon) + "</span><span class='sk-lab'>" + item + "</span>";
+          } else {
+            t.innerHTML = '<span class="sk-badge" style="background:' + m.bg + ";color:" + m.fg + '">' + m.lab + "</span><span class='sk-lab'>" + item + "</span>";
+          }
+          grid.appendChild(t);
+        });
+        body.appendChild(grid);
       });
-      body.appendChild(list);
+      /* judge profiles — links activate automatically once `url` is set in data.js */
+      body.appendChild(el("h3", "sect-h", "Judge Profiles"));
+      const row = el("div", "proj-tags");
+      DATA.cpJudges.forEach(j => {
+        if (j.url){
+          const a = el("a", "chip");
+          a.href = j.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = ico("ext") + j.name;
+          row.appendChild(a);
+        } else {
+          row.appendChild(el("span", "chip gray", j.name));
+        }
+      });
+      body.appendChild(row);
     },
 
     resume(body){
@@ -508,18 +550,14 @@ const UI = (() => {
         '<div class="resume-preview"><canvas id="resumeArt" width="200" height="260"></canvas></div>' +
         '<div class="resume-side">' +
           '<p class="about-p">' +
-            "A one-page PDF resume lives with the site files. " +
-            (has ? "Your file is ready — grab it below."
-                 : "It is not added yet, so the buttons below are disabled instead of pretending to work.") +
+            (has ? "A one-page PDF resume lives with the site files. Your file is ready — grab it below."
+                 : "The one-page PDF resume is being finalized — it will be available here soon.") +
           "</p>" +
-          (has
-            ? ""
-            : '<div class="note">' + ico("zap") + "<span>" + DATA.resume.note + "</span></div>") +
           '<div class="resume-actions">' +
             '<button class="btn primary" id="resumeDl" ' + (has ? "" : "disabled") + ">" + ico("download") + "Download PDF</button>" +
             '<button class="btn" id="resumeView" ' + (has ? "" : "disabled") + ">" + ico("globe") + "View Online</button>" +
           "</div>" +
-          '<p class="resume-hint dim">Looking for specifics? Everything about my work on this site is real: the projects list links out to live sites you can visit right now.</p>' +
+          '<p class="resume-hint dim">Looking for specifics? The Projects section links out to live sites you can visit right now.</p>' +
         "</div>";
       body.appendChild(wrap);
       wrap.querySelector("#resumeArt").getContext("2d").drawImage(ART.resumeMock(), 0, 0);
@@ -539,10 +577,9 @@ const UI = (() => {
     contact(body){
       body.innerHTML = "";
       const c = DATA.contact;
-      const ph = !!(c.emailPlaceholder || c.linkedinPlaceholder || c.githubPlaceholder);
       const wrap = el("div", "contact-wrap");
       wrap.innerHTML =
-        '<canvas id="contactArt" width="320" height="170"></canvas>' +
+        '<canvas id="contactArt" width="640" height="340"></canvas>' +
         '<div class="contact-bubble">' + ico("hand") + "<span>" + c.message +
           (c.name ? ' — <b>' + c.name + "</b>" : "") + "</span></div>" +
         '<div class="contact-cards">' +
@@ -570,10 +607,7 @@ const UI = (() => {
                 '<span class="contact-info"><b>Codeforces</b><span class="dim">' + c.codeforcesHandle + "</span></span>" +
                 ico("ext", "contact-ext") + "</a>"
             : "") +
-        "</div>" +
-        (ph
-          ? '<div class="note">' + ico("pin") + "<span>Contact details above are <b>placeholders</b> until real ones are added — edit the <b>contact</b> section of <b>scripts/data.js</b>.</span></div>"
-          : "");
+        "</div>";
       body.appendChild(wrap);
       wrap.querySelector("#contactArt").getContext("2d").drawImage(ART.contactScene(), 0, 0);
       wrap.querySelector("#mailLink").addEventListener("click", () => unlockGameAch("hello"));
@@ -623,6 +657,7 @@ const UI = (() => {
           '<div class="proj-actions" style="margin-top:14px">' +
             (pr.url ? '<a class="btn primary" href="' + pr.url + '" target="_blank" rel="noopener noreferrer">' + ico("ext") + "Open live site</a>"
                     : '<span class="chip warn">Private build — this very website</span>') +
+            (pr.repo ? '<a class="btn" href="' + pr.repo + '" target="_blank" rel="noopener noreferrer" aria-label="View source code of ' + pr.name + ' on GitHub">' + ico("github") + "View on GitHub</a>" : "") +
           "</div>" +
         "</div>";
       p.appendChild(m);
@@ -691,7 +726,7 @@ const UI = (() => {
         '<div class="help-row">' + ico("hand") + "<span>Prefer clicking? Every label in the world is a <b>button</b>.</span></div>" +
         '<div class="help-row">' + ico("map") + "<span>Use <b>View Map</b> to warp straight to a destination.</span></div>" +
         '<div class="help-row">' + ico("sound") + "<span><b>Sound</b> is off by default — toggle it top-right. Preference is remembered.</span></div>" +
-        '<div class="help-row">' + ico("heart") + "<span>The hearts and XP bar are <b>game decorations</b>, not real stats. Every project link, however, is real.</span></div>" +
+        '<div class="help-row">' + ico("heart") + "<span>The hearts and XP bar are <b>game decorations</b>, not real stats.</span></div>" +
       "</div>";
     help.querySelector(".panel-close").addEventListener("click", closeHelp);
   }
@@ -830,25 +865,6 @@ const UI = (() => {
     t.hidden = false;
     clearTimeout(toastT);
     toastT = setTimeout(() => { t.hidden = true; }, 2400);
-  }
-
-  function showTip(){
-    const tip = $("#tip");
-    const isTouch = document.body.classList.contains("touch");
-    tip.innerHTML = isTouch
-      ? "<span><b>Welcome to PixelDev.</b> Use the <b>pad</b> to walk, the <b>hand</b> to interact — or simply tap any label in the world.</span>"
-      : "<span><b>Welcome to PixelDev.</b> Walk with <kbd>W A S D</kbd>/arrows, press <kbd>E</kbd> near objects — or just click any label. <b>Esc</b> closes panels.</span>";
-    const x = el("button", "tip-x");
-    x.innerHTML = ico("close");
-    x.setAttribute("aria-label", "Dismiss tips");
-    x.addEventListener("click", () => {
-      tip.hidden = true;
-      tip.style.display = "none";
-      LS.set("pixeldev.tutorial", "1");
-    });
-    tip.appendChild(x);
-    tip.style.display = "";
-    tip.hidden = false;
   }
 
   function announce(msg){

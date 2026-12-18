@@ -47,7 +47,7 @@ const WORLD = (() => {
     { x: 262, y: 170, w: 116, h: 130 },        /* bed */
     { x: 382, y: 200, w: 46,  h: 52  },        /* nightstand */
     { x: 446, y: 126, w: 222, h: 82  },        /* workstation */
-    { x: 534, y: 182, w: 62, h: 78  },         /* office chair */
+    { x: 539, y: 193, w: 53, h: 65  },        /* office chair (scaled ~15% smaller) */
     { x: 688, y: 88,  w: 98,  h: 112 },        /* big shelf */
     { x: 696, y: 328, w: 78,  h: 104 },        /* sofa */
     { x: 612, y: 350, w: 92,  h: 70  },        /* coffee table */
@@ -79,9 +79,9 @@ const WORLD = (() => {
       rects: [{ x: 606, y: 322, w: 186, h: 116 }], lx: 656, ly: 330 },
     { id: "achievements", section: "achievements", name: "Achievements", icon: "trophy", accent: "#ffd24a",
       rects: [{ x: 684, y: 54, w: 108, h: 150 }], lx: 730, ly: 94 },
-    { id: "blog",    section: "blog",         name: "Blog",           icon: "blog",   accent: "#7fe07f",
+    { id: "blog",    section: "blog",         name: "CP Arena",       icon: "blog",   accent: "#7fe07f",
       rects: [{ x: 246, y: 340, w: 140, h: 124 }], lx: 320, ly: 390 },
-    { id: "certs",   section: "achievements", name: "Certifications", icon: "cap",    accent: "#a78bff",
+    { id: "certs",   section: "certifications", name: "Certifications", icon: "cap",    accent: "#a78bff",
       rects: [{ x: 446, y: 392, w: 148, h: 72 }], lx: 512, ly: 398 },
     { id: "resume",  section: "resume",       name: "Resume",         icon: "resume", accent: "#5cc8ff",
       rects: [{ x: 708, y: 532, w: 76, h: 62 }], lx: 742, ly: 540 },
@@ -288,8 +288,9 @@ const WORLD = (() => {
     A.R(g, 424, 54, 70, 44, "#0e1530");
     A.frame(g, 424, 54, 70, 44, "#3a2718");
     A.paintSkull(g, 449, 58, 2);
-    A.text3(g, 444, 78, "NULL", "#e8ecf8", 2);
-    A.text3(g, 428, 89, "POINTERS", "#e8ecf8", 1);
+    /* full team name on one line, bottom-aligned */
+    A.text3(g, 427, 81, "NULL", "#e8ecf8", 2);
+    A.text3(g, 461, 86, "POINTERS", "#e8ecf8", 1);
     /* KEEP BUILDING */
     A.R(g, 496, 56, 68, 40, "#0e1530");
     A.frame(g, 496, 56, 68, 40, "#3a2718");
@@ -484,22 +485,23 @@ const WORLD = (() => {
   }
 
   function paintChair(g){
-    A.shadow(g, 532, 250, 66, 10);
+    /* ~15% smaller, base on the same floor line, centered as before */
+    A.shadow(g, 537, 251, 56, 8);
     /* back */
-    A.R(g, 546, 182, 36, 52, "#1c2038");
-    A.R(g, 546, 182, 36, 6, "#33375c");
-    A.frame(g, 546, 182, 36, 52, "#0e1122");
-    A.dither(g, 549, 192, 30, 32, "#2a2f52", 3, 0);
+    A.R(g, 550, 193, 31, 44, "#1c2038");
+    A.R(g, 550, 193, 31, 5, "#33375c");
+    A.frame(g, 550, 193, 31, 44, "#0e1122");
+    A.dither(g, 553, 203, 25, 27, "#2a2f52", 3, 0);
     /* seat */
-    A.R(g, 538, 216, 52, 28, "#1c2038");
-    A.R(g, 538, 216, 52, 4, "#33375c");
-    A.frame(g, 538, 216, 52, 28, "#0e1122");
+    A.R(g, 543, 222, 44, 24, "#1c2038");
+    A.R(g, 543, 222, 44, 3, "#33375c");
+    A.frame(g, 543, 222, 44, 24, "#0e1122");
     /* armrests */
-    A.R(g, 534, 212, 4, 22, "#33375c"); A.R(g, 592, 212, 4, 22, "#33375c");
+    A.R(g, 540, 219, 3, 19, "#33375c"); A.R(g, 587, 219, 3, 19, "#33375c");
     /* post + base */
-    A.R(g, 560, 244, 8, 8, "#14182a");
-    A.R(g, 534, 250, 62, 4, "#14182a");
-    [0, 14, 28, 42, 56].forEach(dx => { A.blob(g, 534 + dx + 4, 256, 4, 2, "#0a0e1c"); A.px(g, 534 + dx + 4, 257, "#33375c"); });
+    A.R(g, 562, 246, 7, 7, "#14182a");
+    A.R(g, 539, 251, 53, 3, "#14182a");
+    [0, 12, 24, 36, 48].forEach(dx => { A.blob(g, 539 + dx + 3, 256, 3, 2, "#0a0e1c"); A.px(g, 539 + dx + 3, 257, "#33375c"); });
   }
 
   function paintBigShelf(g){
