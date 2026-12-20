@@ -2,7 +2,7 @@
 
 A living pixel-art developer portfolio. A walkable canvas world (960×608,
 plus a baked southern-shore extension to row 720 for camera travel) where
-portfolio sections (About, Skills, Projects, Achievements, **CP Arena**,
+portfolio sections (About, Skills, Projects, Achievements, **Open Source**,
 Resume, Contact, plus a world-only **Certifications** panel) open from
 in-world hotspots. The camera follows the hero (desktop and mobile).
 
@@ -24,7 +24,8 @@ with Canvas 2D. Do not introduce build tooling unless explicitly asked.
 
 - Deep links for testing: `?panel=skills`, `?modal=map`, `?modal=help`
   (nav ids: about, skills, projects, achievements, blog, resume, contact —
-  `blog` renders **CP Arena** content; `certifications` has no deep link, it
+  `blog` renders the **Open Source** panel (GitHub contribution graph +
+  profile links); `certifications` has no deep link, it
   opens from its world hotspot/map pin).
 - The optional resume check does a `fetch HEAD` on `assets/resume.pdf`, which
   only works over HTTP — use the local server when touching the Resume panel.
@@ -33,8 +34,9 @@ with Canvas 2D. Do not introduce build tooling unless explicitly asked.
 ## 2. Structure & entry points
 
 ```
-index.html            App skeleton: DOM (#app, HUD, controls, #panels, modals)
-                      + the entire SVG icon library (inline <symbol id="i-*">,
+index.html            App skeleton: DOM (#app, HUD, controls, #panels, modals),
+                      head metadata (Open Graph, Twitter card, JSON-LD)
+                      + the entire SVG icon library (inline <symbol id="i-*>",
                       incl. custom brand icons: wordpress, woocommerce,
                       elementor, n8n)
 styles/main.css       ★ Design tokens (:root), HUD, buttons, panel/modal atoms,
@@ -56,6 +58,9 @@ scripts/ui.js         UI — HUD, hotspots, navbar, panels (RENDER), modals,
                       toasts, SKILL_META badge/icon map
 scripts/main.js       Boot: GAME.init → UI.init → deep links → resume check
 assets/about-photo.webp  Real photo for the About panel (800×800, ~50 KB)
+assets/og-card.jpg      1200×630 social-preview card (og:image / twitter:image)
+assets/resume.pdf       The CV served by the Resume panel (download name:
+                        Rakibul_Hasan_Full_Stack_Developer_CV.pdf)
 ```
 
 Script tags in `index.html` are classic scripts exposing **globals**:
@@ -98,20 +103,36 @@ pointer; CSS and `game.js` (`isTouch()`) both branch on it.
   are generated from `DATA.nav` / `WORLD.HOTSPOTS`.
 - **Skill tiles** read `SKILL_META` (ui.js): each item maps to either a site
   icon (`{icon:"atom"}`) or a brand-colored badge (`{bg, fg, lab}`). Every
-  item in `DATA.skills` and `DATA.cpTopics` MUST have an entry — the
+  item in `DATA.skills` MUST have an entry — the
   fallback path renders an unstyled badge.
+- **Open Source panel** (`RENDER.blog`): fetches the last year of GitHub
+  contributions from the public API
+  `github-contributions-api.jogruber.de/v4/<user>` (CORS-enabled), draws
+  the heatmap with inline styles (no extra CSS file), and falls back to a
+  link if `fetch`/the network is unavailable. Profile links come from
+  `DATA.contact` + `DATA.cpJudges` (only entries with a `url`), and the
+  contributed repositories come from `DATA.openSource`.
+- **Email links**: the About "Let's Connect" button and the Contact "Email Me"
+  card share `connectMailto()` (ui.js), which builds a URL-encoded `mailto:`
+  from `DATA.contact.email` + `DATA.contact.connect` (subject/body, CRLF line
+  breaks). Keep the button markup/styling untouched when editing it.
+- **Metadata**: base head tags (description, canonical, Open Graph, Twitter
+  card, JSON-LD Person+WebSite) live in `index.html`; opening a panel also
+  updates the document title, description and OG/Twitter title/description
+  via `applyMeta()` (ui.js) from `DATA.meta.sections`, and closing restores
+  the base metadata.
 
 ## 4. Section map (current)
 
 | Panel | Renderer key | Source data | Notes |
 | --- | --- | --- | --- |
-| About | `about` | `DATA.profile` | Real photo `assets/about-photo.webp` in `.about-photo` pixel frame |
+| About | `about` | `DATA.profile` | Real photo `assets/about-photo.webp` in `.about-photo` pixel frame; "Let's Connect" opens a prefilled mailto |
 | Skills | `skills` | `DATA.skills` | Categories incl. CMS & Platforms, Testing, Automation |
 | Projects | `projects` | `DATA.projects` | Optional `repo` field renders a GitHub button (card + details modal) |
 | Achievements | `achievements` | `DATA.achievements` | ICPC 2026 entry only |
-| CP Arena | `blog` (id unchanged) | `DATA.cpTopics`, `DATA.cpJudges` | Old blog posts preserved in a commented block in data.js; label reads "CP Arena" everywhere |
-| Resume | `resume` | `DATA.resume.file` | Buttons auto-enable when `assets/resume.pdf` exists |
-| Contact | `contact` | `DATA.contact` | Art baked at 2× (`ART.contactScene()`) |
+| Open Source | `blog` (id unchanged) | `DATA.openSource`, `DATA.contact`, `DATA.cpJudges` | GitHub contribution heatmap (live API, fallback link) + contributed-repo list + GitHub/LinkedIn/Codeforces chips; old blog posts preserved in a commented block in data.js |
+| Resume | `resume` | `DATA.resume.file` | `assets/resume.pdf` is included; buttons enable after the HEAD check; downloads as `Rakibul_Hasan_Full_Stack_Developer_CV.pdf` |
+| Contact | `contact` | `DATA.contact` | Art baked at 2× (`ART.contactScene()`); "Email Me" shares the prefilled mailto |
 | Certifications | `certifications` | `DATA.certificates` | **Extra panel, not in the navbar** — built from `EXTRA_PANELS` (ui.js), opens from the world hotspot (`id: "certs"`, `section: "certifications"`) and its map pin |
 
 ## 5. Camera, world size & viewport
@@ -148,10 +169,10 @@ pointer; CSS and `game.js` (`isTouch()`) both branch on it.
 ## 6. Conventions & gotchas
 
 1. **Content edits go in `scripts/data.js` only** — profile, skills,
-   cpTopics, cpJudges, projects (incl. optional `repo`), achievements,
-   certificates, resume, contact, and nav order (nav drives the navbar,
-   panel cycling and deep links). Skill/topic names must match a
-   `SKILL_META` key (ui.js).
+   openSource, cpJudges, projects (incl. optional `repo`), achievements,
+   certificates, resume, contact (incl. `connect` subject/body), and nav
+   order (nav drives the navbar, panel cycling and deep links). Skill names
+   must match a `SKILL_META` key (ui.js).
 2. **Adding/moving world objects**: `HOTSPOTS`, `WARP` and `SOLIDS` in
    `scripts/world.js` must stay in sync. If you move furniture or a
    hotspot, update its collision rects (`SOLIDS`) and warp coordinates.
@@ -162,9 +183,9 @@ pointer; CSS and `game.js` (`isTouch()`) both branch on it.
    optionally an icon `<symbol>` (index.html). A world-only panel (like
    Certifications) instead goes in `EXTRA_PANELS` (ui.js).
 4. **Production copy**: the site ships clean — no "sample"/"placeholder"/
-   dev-instruction text in visible UI. The resume panel still *behaves*
-   honestly (buttons disabled until `assets/resume.pdf` exists). Don't
-   reintroduce demo copy.
+   dev-instruction text in visible UI. The resume panel stays honest: if
+   `assets/resume.pdf` is ever missing, the buttons disable themselves
+   (the HEAD check). Don't reintroduce demo copy.
 5. **Crispness rules** (keep them): canvas CSS size is rounded to whole
    pixels and sized for DPR, measured from the **stage (#app)** — see the
    camera section; `ctx.imageSmoothingEnabled = false` is set per frame;
@@ -195,8 +216,8 @@ pointer; CSS and `game.js` (`isTouch()`) both branch on it.
    this file is more current)
 2. `scripts/data.js` — every piece of content + `nav` (drives the UI)
 3. `index.html` — DOM skeleton and the SVG icon library
-4. `scripts/ui.js` — HUD, navbar, `SKILL_META` (~line 319), `RENDER`
-   (~line 386), `EXTRA_PANELS`, map (incl. "Room view" chip), toasts
+4. `scripts/ui.js` — HUD, navbar, `SKILL_META` (~line 356), `RENDER`
+   (~line 481), `EXTRA_PANELS`, map (incl. "Room view" chip), toasts
 5. `styles/main.css` — design tokens and shared atoms
 6. `scripts/world.js` — `SOLIDS` / `HOTSPOTS` / `WARP`, `EXT_H`/`ext`,
    `paintChalkboard()` (signboard text: "WELCOME TO RAKIB LAND")

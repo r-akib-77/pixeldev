@@ -30,6 +30,16 @@ const UI = (() => {
   let menuSheet = null;
 
   const ico = (name, cls) => '<svg class="ic' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  /* section names may already start with a verb ("Open Source") */
+  const openLabel = n => /^Open /.test(n) ? n : "Open " + n;
+  /* mailto with a URL-encoded subject + body (About → "Let's Connect").
+     CRLF line breaks keep the body intact in Outlook and other clients. */
+  function connectMailto(){
+    const c = DATA.contact;
+    return "mailto:" + c.email +
+      "?subject=" + encodeURIComponent(c.connect.subject) +
+      "&body=" + encodeURIComponent(c.connect.body.replace(/\n/g, "\r\n"));
+  }
 
   /* ================================================================
      BOOT / INIT
@@ -75,7 +85,7 @@ const UI = (() => {
       b.id = "spot-" + h.id;
       b.innerHTML = '<span class="ico" style="color:' + h.accent + '">' + ico(h.icon) + "</span>" + h.name;
       b.style.setProperty("--acc", h.accent);
-      b.setAttribute("aria-label", "Open " + h.name);
+      b.setAttribute("aria-label", openLabel(h.name));
       b.addEventListener("click", () => { SND.sfx.click(); openPanel(h.section, h); });
       wrap.appendChild(b);
       spotEls[h.id] = b;
@@ -145,7 +155,7 @@ const UI = (() => {
       const b = el("button", "nav-btn");
       b.innerHTML = '<span style="color:' + n.accent + '">' + ico(n.icon) + "</span>" +
         '<span class="nav-lab">' + (window.innerWidth < 1250 && n.short ? n.short : n.label) + "</span>";
-      b.setAttribute("aria-label", "Open " + n.full);
+      b.setAttribute("aria-label", openLabel(n.full));
       b.addEventListener("click", () => { SND.sfx.click(); openPanel(n.id); });
       b.dataset.section = n.id;
       nav.appendChild(b);
@@ -262,9 +272,30 @@ const UI = (() => {
     }
   }
 
+  /* per-view metadata: document title + description/OG/Twitter tags follow
+     the open panel; closing a panel restores the base site metadata */
+  function applyMeta(section){
+    const m = DATA.meta;
+    if (!m) return;
+    const s = section && m.sections ? m.sections[section] : null;
+    const title = s ? s.title + " — " + m.siteName : m.title;
+    const desc = s ? s.description : m.description;
+    document.title = title;
+    const set = (sel, val) => {
+      const n = document.querySelector(sel);
+      if (n) n.setAttribute("content", val);
+    };
+    set('meta[name="description"]', desc);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', desc);
+    set('meta[name="twitter:title"]', title);
+    set('meta[name="twitter:description"]', desc);
+  }
+
   function openPanel(section, viaSpot){
     const p = panelEls[section];
     if (!p) return;
+    applyMeta(section);
     if (currentPanel && currentPanel !== p){
       currentPanel.classList.remove("open");
       currentPanel.querySelector(".mini-modal.open")?.classList.remove("open");
@@ -298,6 +329,7 @@ const UI = (() => {
     currentPanel.classList.remove("open");
     currentPanel.querySelector(".mini-modal.open")?.classList.remove("open");
     currentPanel = null;
+    applyMeta(null);
     document.body.classList.remove("modal-open");
     document.querySelectorAll("#navbar .nav-btn").forEach(b => b.removeAttribute("aria-current"));
     game.setPaused(false);
@@ -379,6 +411,73 @@ const UI = (() => {
     "Cypress":                  { bg:"#2a2f44", fg:"#69d100", lab:"CY" }
   };
 
+  /* ================================================================
+     GITHUB CONTRIBUTION GRAPH (shown in the "blog" / Open Source panel)
+     Live data from the public contributions API; falls back to a link
+     when the network (or fetch) is unavailable.
+     ================================================================ */
+  const GH_USER = "r-akib-77";
+  const CONTRIB_URL = "https://github-contributions-api.jogruber.de/v4/" + GH_USER + "?y=last";
+  const CONTRIB_COLORS = ["#16294d", "rgba(127,224,127,.28)", "rgba(127,224,127,.5)", "rgba(127,224,127,.75)", "#7fe07f"];
+  let contribToken = 0;
+
+  function contribSquare(color, title){
+    const s = el("span");
+    s.style.cssText = "width:9px;height:9px;border-radius:2px;display:block;background:" + color;
+    if (title) s.title = title;
+    return s;
+  }
+
+  function renderContributions(host, totalEl, data){
+    const days = data.contributions || [];
+    const total = data.total && data.total.lastYear != null
+      ? data.total.lastYear
+      : days.reduce((n, d) => n + d.count, 0);
+    totalEl.textContent = total + " contributions in the last year";
+    host.innerHTML = "";
+    const scroll = el("div");
+    scroll.style.cssText = "overflow-x:auto;padding-bottom:4px;";
+    /* 7 rows (Sun..Sat), one column per week, like GitHub's calendar */
+    const grid = el("div");
+    grid.style.cssText = "display:grid;grid-template-rows:repeat(7,9px);grid-auto-flow:column;grid-auto-columns:9px;gap:2px;width:max-content;";
+    const pad = days.length ? new Date(days[0].date + "T00:00:00").getDay() : 0;
+    for (let i = 0; i < pad; i++) grid.appendChild(contribSquare("transparent"));
+    days.forEach(d => grid.appendChild(contribSquare(
+      CONTRIB_COLORS[Math.min(4, d.level)],
+      d.count + (d.count === 1 ? " contribution on " : " contributions on ") + d.date)));
+    scroll.appendChild(grid);
+    host.appendChild(scroll);
+    const legend = el("div");
+    legend.style.cssText = "display:flex;align-items:center;gap:4px;margin-top:8px;font-size:10.5px;color:var(--ink-faint);";
+    legend.appendChild(el("span", "", "Less"));
+    CONTRIB_COLORS.forEach(c => legend.appendChild(contribSquare(c)));
+    legend.appendChild(el("span", "", "More"));
+    host.appendChild(legend);
+  }
+
+  function renderContribFallback(host, totalEl){
+    totalEl.textContent = "";
+    host.innerHTML = "";
+    host.appendChild(el("div", "note info", ico("branch") +
+      "<span>The live contribution graph could not be loaded here.</span>"));
+    const a = el("a", "btn sm ghost");
+    a.href = "https://github.com/" + GH_USER;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.marginTop = "10px";
+    a.innerHTML = ico("github") + "Open GitHub profile";
+    host.appendChild(a);
+  }
+
+  function loadContributions(host, totalEl){
+    const token = ++contribToken;
+    if (typeof fetch !== "function"){ renderContribFallback(host, totalEl); return; }
+    fetch(CONTRIB_URL)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(d => { if (token === contribToken) renderContributions(host, totalEl, d); })
+      .catch(() => { if (token === contribToken) renderContribFallback(host, totalEl); });
+  }
+
   const RENDER = {
     about(body){
       const pr = DATA.profile;
@@ -395,7 +494,7 @@ const UI = (() => {
           '<p class="about-p">' + pr.intro + '</p>' +
           '<p class="about-p dim">' + pr.intro2 + '</p>' +
           '<div class="about-int"></div>' +
-          '<a class="btn primary" href="mailto:' + DATA.contact.email + '" id="aboutCta">' + ico("mail") + "Let's Connect" + '</a>' +
+          '<a class="btn primary" href="' + connectMailto() + '" id="aboutCta">' + ico("mail") + "Let's Connect" + '</a>' +
         '</div>';
       body.appendChild(wrap);
       const int = wrap.querySelector(".about-int");
@@ -506,38 +605,54 @@ const UI = (() => {
 
     blog(body){
       body.innerHTML = "";
-      /* team name — same title style as the achievements entry */
-      body.appendChild(el("div", "ach-title", "Null_Pointers"));
-      /* topic groups — same tile styling as the Skills section */
-      DATA.cpTopics.forEach(cat => {
-        body.appendChild(el("h3", "sect-h", cat.category));
-        const grid = el("div", "skills-grid");
-        cat.items.forEach(item => {
-          const m = SKILL_META[item] || { lab: item.slice(0, 2).toUpperCase() };
-          const t = el("div", "skill-tile");
-          if (m.icon){
-            t.innerHTML = '<span class="sk-ic">' + ico(m.icon) + "</span><span class='sk-lab'>" + item + "</span>";
-          } else {
-            t.innerHTML = '<span class="sk-badge" style="background:' + m.bg + ";color:" + m.fg + '">' + m.lab + "</span><span class='sk-lab'>" + item + "</span>";
-          }
-          grid.appendChild(t);
-        });
-        body.appendChild(grid);
+      /* GitHub contribution graph + links (replaces the CP Arena topics) */
+      body.appendChild(el("h3", "sect-h", "GitHub Contributions"));
+      const card = el("div");
+      card.style.cssText = "background:linear-gradient(180deg,rgba(22,41,77,.4),rgba(13,21,38,.55));" +
+        "border:1px solid var(--line-soft);border-radius:var(--r-md);padding:12px;";
+      const head = el("div");
+      head.style.cssText = "display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;";
+      head.appendChild(el("span", "ach-title", "@" + GH_USER));
+      const totalEl = el("span");
+      totalEl.style.cssText = "font-size:11.5px;color:var(--ink-dim)";
+      head.appendChild(totalEl);
+      card.appendChild(head);
+      const graph = el("div");
+      graph.setAttribute("role", "img");
+      graph.setAttribute("aria-label", "GitHub contribution graph for " + GH_USER);
+      card.appendChild(graph);
+      body.appendChild(card);
+      loadContributions(graph, totalEl);
+      /* repositories contributed to (DATA.openSource) */
+      body.appendChild(el("h3", "sect-h", "Contributed Repositories"));
+      const repoList = el("div", "contact-cards");
+      (DATA.openSource || []).forEach(o => {
+        const a = el("a", "card clickable contact-card");
+        a.href = o.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = '<span class="contact-ic" style="color:#7fe07f">' + ico("github") + "</span>" +
+          '<span class="contact-info"><b>' + o.name + '</b><span class="dim">github.com/' + o.name + "</span></span>" +
+          ico("ext", "contact-ext");
+        repoList.appendChild(a);
       });
-      /* judge profiles — links activate automatically once `url` is set in data.js */
-      body.appendChild(el("h3", "sect-h", "Judge Profiles"));
+      body.appendChild(repoList);
+      /* profile links */
+      body.appendChild(el("h3", "sect-h", "Links"));
       const row = el("div", "proj-tags");
-      DATA.cpJudges.forEach(j => {
-        if (j.url){
-          const a = el("a", "chip");
-          a.href = j.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.innerHTML = ico("ext") + j.name;
-          row.appendChild(a);
-        } else {
-          row.appendChild(el("span", "chip gray", j.name));
-        }
+      const links = [
+        { name: "GitHub",     url: DATA.contact.github,     icon: ico("github") },
+        { name: "LinkedIn",   url: DATA.contact.linkedin,   icon: ico("linkedin") },
+        { name: "Codeforces", url: DATA.contact.codeforces, icon: ico("codeforces") }
+      ];
+      DATA.cpJudges.forEach(j => { if (j.url) links.push({ name: j.name, url: j.url, icon: ico("ext") }); });
+      links.forEach(l => {
+        const a = el("a", "chip");
+        a.href = l.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = l.icon + l.name;
+        row.appendChild(a);
       });
       body.appendChild(row);
     },
@@ -550,8 +665,8 @@ const UI = (() => {
         '<div class="resume-preview"><canvas id="resumeArt" width="200" height="260"></canvas></div>' +
         '<div class="resume-side">' +
           '<p class="about-p">' +
-            (has ? "A one-page PDF resume lives with the site files. Your file is ready — grab it below."
-                 : "The one-page PDF resume is being finalized — it will be available here soon.") +
+            (has ? "The PDF resume lives with the site files. It is ready — grab it below."
+                 : "The PDF resume is being finalized — it will be available here soon.") +
           "</p>" +
           '<div class="resume-actions">' +
             '<button class="btn primary" id="resumeDl" ' + (has ? "" : "disabled") + ">" + ico("download") + "Download PDF</button>" +
@@ -564,7 +679,7 @@ const UI = (() => {
       if (has){
         wrap.querySelector("#resumeDl").addEventListener("click", () => {
           const a = document.createElement("a");
-          a.href = DATA.resume.file; a.download = "rakib-resume.pdf";
+          a.href = DATA.resume.file; a.download = "Rakibul_Hasan_Full_Stack_Developer_CV.pdf";
           document.body.appendChild(a); a.click(); a.remove();
           SND.sfx.chime();
         });
@@ -583,7 +698,7 @@ const UI = (() => {
         '<div class="contact-bubble">' + ico("hand") + "<span>" + c.message +
           (c.name ? ' — <b>' + c.name + "</b>" : "") + "</span></div>" +
         '<div class="contact-cards">' +
-          '<a class="card clickable contact-card" href="mailto:' + c.email + '" id="mailLink">' +
+          '<a class="card clickable contact-card" href="' + connectMailto() + '" id="mailLink">' +
             '<span class="contact-ic" style="color:#ff7a6b">' + ico("mail") + "</span>" +
             '<span class="contact-info"><b>Email Me</b><span class="dim">' + c.email + "</span></span>" +
             (c.emailPlaceholder ? '<span class="placeholder">placeholder</span>' : ico("ext", "contact-ext")) + "</a>" +

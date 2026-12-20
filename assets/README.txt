@@ -1,4 +1,4 @@
-This folder is optional. Put your one-page PDF here as:
+This folder is optional. Put your PDF here as:
 
     assets/resume.pdf
 

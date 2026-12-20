@@ -80,7 +80,7 @@ const WORLD = (() => {
       rects: [{ x: 606, y: 322, w: 186, h: 116 }], lx: 656, ly: 330 },
     { id: "achievements", section: "achievements", name: "Achievements", icon: "trophy", accent: "#ffd24a",
       rects: [{ x: 684, y: 54, w: 108, h: 150 }], lx: 730, ly: 94 },
-    { id: "blog",    section: "blog",         name: "CP Arena",       icon: "blog",   accent: "#7fe07f",
+    { id: "blog",    section: "blog",         name: "Open Source",    icon: "github", accent: "#7fe07f",
       rects: [{ x: 246, y: 340, w: 140, h: 124 }], lx: 320, ly: 390 },
     { id: "certs",   section: "certifications", name: "Certifications", icon: "cap",    accent: "#a78bff",
       rects: [{ x: 446, y: 392, w: 148, h: 72 }], lx: 512, ly: 398 },

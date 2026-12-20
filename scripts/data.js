@@ -196,12 +196,12 @@ const DATA = {
     { id: "first", icon: "play", title: "First Steps",  desc: "Move around the world for the first time." },
     { id: "visit", icon: "map",  title: "Explorer",    desc: "Open six different sections." },
     { id: "night", icon: "sound",title: "Night Owl",   desc: "Turn on the sound and enjoy the night." },
-    { id: "read",  icon: "blog", title: "Bookworm",    desc: "Spend a while in the CP Arena." },
+    { id: "read",  icon: "blog", title: "Bookworm",    desc: "Spend a while in Open Source." },
     { id: "hello", icon: "mail", title: "Hello World", desc: "Reach out through the contact screen." }
   ],
 
   /* ---------------- blog (HIDDEN — old sample posts kept for later restore) ----------------
-     The visible section was replaced by "CP Arena". To bring the Blog back:
+     The visible section was replaced by "Open Source". To bring the Blog back:
      uncomment the block below and restore the old post cards in the
      `blog` renderer inside scripts/ui.js.                                      */
   /*
@@ -262,6 +262,17 @@ const DATA = {
     { name: "LeetCode",   url: "" }
   ],
 
+  /* ---------------- open source - repositories contributed to ----------------
+     Shown as a list in the Open Source panel. Add/remove entries here.       */
+  openSource: [
+    { name: "lingdojo/kana-dojo",                url: "https://github.com/lingdojo/kana-dojo" },
+    { name: "FoxxMD/multi-scrobbler",            url: "https://github.com/FoxxMD/multi-scrobbler" },
+    { name: "JFryy/qq",                         url: "https://github.com/JFryy/qq" },
+    { name: "ydflow/Trail",                      url: "https://github.com/ydflow/Trail" },
+    { name: "mannietech15/system-design-mastery", url: "https://github.com/mannietech15/system-design-mastery" },
+    { name: "mirabase/mirabase",                url: "https://github.com/mirabase/mirabase" }
+  ],
+
   /* ---------------- resume ----------------
      Drop your real PDF at assets/resume.pdf — the panel detects it and
      enables the download / view buttons automatically.                    */
@@ -277,7 +288,39 @@ const DATA = {
     phone: "+8801646774173",              phoneLabel: "+880 1646 774173",
     linkedin: "https://www.linkedin.com/in/noobrakib/", linkedinHandle: "linkedin.com/in/noobrakib",
     github: "https://github.com/r-akib-77",             githubHandle: "github.com/r-akib-77",
-    codeforces: "https://codeforces.com/profile/rakib_NP", codeforcesHandle: "codeforces.com/rakib_NP"
+    codeforces: "https://codeforces.com/profile/rakib_NP", codeforcesHandle: "codeforces.com/rakib_NP",
+    /* pre-filled mailto for the About "Let's Connect" button */
+    connect: {
+      subject: "Professional Connection & Collaboration Inquiry",
+      body: [
+        "Hello,",
+        "",
+        "I came across your portfolio and would like to get in touch to discuss a potential project, collaboration, or professional opportunity.",
+        "",
+        "I would appreciate the opportunity to connect and explore how we might work together.",
+        "",
+        "Looking forward to hearing from you.",
+        "",
+        "Best regards,"
+      ].join("\n")
+    }
+  },
+
+  /* ---------------- page metadata (document title + description per view) ---------------- */
+  meta: {
+    siteName: "PixelDev",
+    title: "PixelDev — A Living Pixel-Art World",
+    description: "PixelDev — Rakib, Full Stack Developer. An explorable pixel-art portfolio world.",
+    sections: {
+      about:          { title: "About Me",       description: "Rakib — Full Stack Developer from Dhaka, Bangladesh. React, Next.js and Node.js, inside a hand-built pixel-art world you can walk around." },
+      skills:         { title: "Skills",         description: "Languages, frontend, backend, databases, DevOps, CMS, testing and automation — the tools Rakib works with." },
+      projects:       { title: "Projects",       description: "Live projects by Rakib — e-commerce stores, a football club site, a trading platform and more." },
+      achievements:   { title: "Achievements",   description: "ICPC 2026 Preliminary Round — Rank 367 overall in Bangladesh with team TC_Null_Pointers." },
+      blog:           { title: "Open Source",    description: "Open-source work by Rakib — the live GitHub contribution graph plus links to his GitHub, LinkedIn and Codeforces profiles." },
+      resume:         { title: "Resume",         description: "Resume and quick links to Rakib's live projects." },
+      contact:        { title: "Contact",        description: "Get in touch with Rakib — email, LinkedIn, GitHub and Codeforces." },
+      certifications: { title: "Certifications", description: "Verified HackerRank skill certificates — Frontend Developer (React), JavaScript, Node and Problem Solving." }
+    }
   },
 
   /* ---------------- navigation (order matters) ---------------- */
@@ -286,7 +329,7 @@ const DATA = {
     { id: "skills",       label: "Skills",       full: "Skills",       icon: "gear",    accent: "#5cc8ff" },
     { id: "projects",     label: "Projects",     full: "Projects",     icon: "folder",  accent: "#ffd24a" },
     { id: "achievements", label: "Achievements", full: "Achievements", icon: "trophy",  accent: "#ffd24a", short: "Achiev." },
-    { id: "blog",         label: "CP Arena",    full: "CP Arena",     icon: "blog",    accent: "#7fe07f" },
+    { id: "blog",         label: "Open Source", full: "Open Source",  icon: "blog",    accent: "#7fe07f" },
     { id: "resume",       label: "Resume",       full: "Resume",       icon: "resume",  accent: "#5cc8ff" },
     { id: "contact",      label: "Contact",      full: "Contact",      icon: "mail",    accent: "#ff7a6b" }
   ]
