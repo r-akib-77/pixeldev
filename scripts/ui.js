@@ -40,6 +40,36 @@ const UI = (() => {
       "?subject=" + encodeURIComponent(c.connect.subject) +
       "&body=" + encodeURIComponent(c.connect.body.replace(/\n/g, "\r\n"));
   }
+  /* webmail compose links — fallback when the OS has no mail app registered */
+  function webmailHref(kind){
+    const c = DATA.contact;
+    const to = encodeURIComponent(c.email);
+    const su = encodeURIComponent(c.connect.subject);
+    const body = encodeURIComponent(c.connect.body);
+    return kind === "outlook"
+      ? "https://outlook.live.com/mail/0/deeplink/compose?to=" + to + "&subject=" + su + "&body=" + body
+      : "https://mail.google.com/mail/?view=cm&fs=1&to=" + to + "&su=" + su + "&body=" + body;
+  }
+  /* a mailto: click silently does nothing when no mail app is registered
+     (common on Windows). If the page keeps focus, offer webmail instead. */
+  function mailFallback(a){
+    let left = false;
+    const mark = () => { left = true; };
+    window.addEventListener("blur", mark, { once: true });
+    document.addEventListener("visibilitychange", mark, { once: true });
+    setTimeout(() => {
+      window.removeEventListener("blur", mark);
+      document.removeEventListener("visibilitychange", mark);
+      if (left || !document.hasFocus()) return;
+      if (a.parentElement && a.parentElement.querySelector(".mail-fallback")) return;
+      const note = el("div", "note info mail-fallback");
+      note.style.cssText = "margin-top:10px;flex-wrap:wrap;align-items:center";
+      note.innerHTML = "<span>No mail app? Compose in:</span>" +
+        '<a class="chip" href="' + webmailHref("gmail") + '" target="_blank" rel="noopener noreferrer">' + ico("ext") + "Gmail</a>" +
+        '<a class="chip" href="' + webmailHref("outlook") + '" target="_blank" rel="noopener noreferrer">' + ico("ext") + "Outlook</a>";
+      a.insertAdjacentElement("afterend", note);
+    }, 1000);
+  }
 
   /* ================================================================
      BOOT / INIT
@@ -504,7 +534,8 @@ const UI = (() => {
         row.innerHTML = '<span class="about-int-ic" style="color:' + accentFor(i.icon) + '">' + ico(i.icon) + "</span>" + i.text;
         int.appendChild(row);
       });
-      wrap.querySelector("#aboutCta").addEventListener("click", () => unlockGameAch("hello"));
+      const cta = wrap.querySelector("#aboutCta");
+      cta.addEventListener("click", () => { unlockGameAch("hello"); mailFallback(cta); });
     },
 
     skills(body){
@@ -725,7 +756,8 @@ const UI = (() => {
         "</div>";
       body.appendChild(wrap);
       wrap.querySelector("#contactArt").getContext("2d").drawImage(ART.contactScene(), 0, 0);
-      wrap.querySelector("#mailLink").addEventListener("click", () => unlockGameAch("hello"));
+      const mailCard = wrap.querySelector("#mailLink");
+      mailCard.addEventListener("click", () => { unlockGameAch("hello"); mailFallback(mailCard); });
     }
   };
 

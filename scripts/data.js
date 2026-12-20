@@ -329,7 +329,7 @@ const DATA = {
     { id: "skills",       label: "Skills",       full: "Skills",       icon: "gear",    accent: "#5cc8ff" },
     { id: "projects",     label: "Projects",     full: "Projects",     icon: "folder",  accent: "#ffd24a" },
     { id: "achievements", label: "Achievements", full: "Achievements", icon: "trophy",  accent: "#ffd24a", short: "Achiev." },
-    { id: "blog",         label: "Open Source", full: "Open Source",  icon: "blog",    accent: "#7fe07f" },
+    { id: "blog",         label: "Open Source", full: "Open Source",  icon: "github",  accent: "#7fe07f" },
     { id: "resume",       label: "Resume",       full: "Resume",       icon: "resume",  accent: "#5cc8ff" },
     { id: "contact",      label: "Contact",      full: "Contact",      icon: "mail",    accent: "#ff7a6b" }
   ]
