@@ -598,9 +598,23 @@ const UI = (() => {
       const agrid = el("div", "ach-grid");
       DATA.achievements.forEach(a => {
         const card = el("div", "card ach-card");
+        card.style.flexWrap = "wrap";
         card.innerHTML =
+          (a.photo
+            ? '<figure class="ach-photo" style="flex:1 0 100%;margin:0;border:1px solid #33518f;border-radius:8px;' +
+              'overflow:hidden;background:#0b1428;box-shadow:0 6px 16px rgba(0,0,0,.4)">' +
+              '<img src="' + a.photo + '" alt="' + (a.photoAlt || a.title) + '" width="814" height="550" loading="lazy"' +
+              ' style="display:block;width:100%;height:auto;max-height:120px;object-fit:contain;background:#0b1428;image-rendering:auto">' +
+              (a.photoCaption
+                ? '<figcaption style="display:flex;align-items:center;gap:6px;padding:6px 9px;border-top:1px solid #33518f;' +
+                  'font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#9fb0d8">' +
+                  '<svg class="ic" style="width:11px;height:11px;color:#ffd24a" aria-hidden="true"><use href="#i-trophy"/></svg>' +
+                  a.photoCaption + "</figcaption>"
+                : "") +
+              "</figure>"
+            : "") +
           '<span class="ach-ic" style="color:' + accentFor(a.icon) + '">' + ico(a.icon) + "</span>" +
-          '<div class="ach-info"><div class="ach-title">' + a.title + "</div>" +
+          '<div class="ach-info" style="flex:1;min-width:0"><div class="ach-title">' + a.title + "</div>" +
           '<p class="ach-desc">' + a.desc + "</p>" +
           '<span class="chip gray">' + a.meta + "</span></div>";
         agrid.appendChild(card);

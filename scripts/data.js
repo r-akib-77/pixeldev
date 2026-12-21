@@ -159,7 +159,10 @@ const DATA = {
     {
       icon: "trophy", title: "ICPC 2026 Preliminary Round",
       desc: "Ranked 367 overall in Bangladesh in the ICPC 2026 preliminary round as part of team TC_Null_Pointers.",
-      meta: "Rank 367"
+      meta: "Rank 367",
+      photo: "assets/icpc-2026.webp",
+      photoAlt: "ICPC 2026 preliminary round contest room",
+      photoCaption: "ICPC 2026 · Preliminary Round"
     }
   ],
 
