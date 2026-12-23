@@ -205,15 +205,21 @@ notch-safe areas; landscape touch keeps the d-pad above the screen edge.
 
 <div align="center">
 
-### Contact
-
-**Md. Rakibul Hasan** · Full-Stack Developer & Automation Builder
+### 🤝 Connect with me
 
 [![Email](https://img.shields.io/badge/Email-rakibulhasanrakib2004%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:rakibulhasanrakib2004@gmail.com)
 [![Portfolio](https://img.shields.io/badge/Portfolio-noobrakib.dpdns.org-0EA5E9?style=flat-square&logo=googlechrome&logoColor=white)](https://noobrakib.dpdns.org/)
 [![GitHub](https://img.shields.io/badge/GitHub-r--akib--77-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/r-akib-77)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-noobrakib-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/noobrakib/)
+[![Codeforces](https://img.shields.io/badge/Codeforces-rakib__NP-1F8ACB?style=flat-square&logo=codeforces&logoColor=white)](https://codeforces.com/profile/rakib_NP)
 
-<sub>Dhaka, Bangladesh</sub>
+<sub>Md. Rakibul Hasan · Dhaka, Bangladesh</sub>
+
+<br>
+
+[![Stars](https://img.shields.io/github/stars/r-akib-77/pixeldev?style=flat-square&color=181717&logo=github&label=Stars)](https://github.com/r-akib-77/pixeldev/stargazers)
+[![Forks](https://img.shields.io/github/forks/r-akib-77/pixeldev?style=flat-square&color=181717&logo=github&label=Forks)](https://github.com/r-akib-77/pixeldev/forks)
+
+<sub>⭐ Found this useful or fun? A star helps others find it.</sub>
 
 </div>
