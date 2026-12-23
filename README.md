@@ -7,6 +7,8 @@
 ![No build step](https://img.shields.io/badge/No_build_step-static_files-22C55E?style=for-the-badge)
 ![No dependencies](https://img.shields.io/badge/No_dependencies-vanilla-22C55E?style=for-the-badge)
 
+**Topics:** `portfolio` · `pixel-art` · `canvas-2d` · `vanilla-javascript` · `html5` · `css3` · `game` · `no-frameworks` · `creative-coding` · `web-audio` · `developer-portfolio` · `frontend` · `responsive-design` · `localstorage`
+
 A hand-built, game-style portfolio: you walk around a pixel-art house and night
 garden and "meet" the content as interactive objects. Every panel (About, Skills,
 Projects, Achievements, Blog, Resume, Contact) is opened by walking to a hotspot,
@@ -198,3 +200,20 @@ Evergreen Chrome / Edge / Firefox / Safari. Uses Canvas 2D, `localStorage`,
 WebAudio, CSS grid/env(safe-area-inset-*) and `:has`-free styling. Tested
 viewports: ≥900px desktop fit-camera layout; 430/390/320px touch layout with
 notch-safe areas; landscape touch keeps the d-pad above the screen edge.
+
+---
+
+<div align="center">
+
+### 📬 Contact
+
+**Md. Rakibul Hasan** — Full-Stack Developer & Automation Builder
+
+[![Email](https://img.shields.io/badge/Email-rakibulhasanrakib2004%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:rakibulhasanrakib2004@gmail.com)
+[![Portfolio](https://img.shields.io/badge/Portfolio-noobrakib.dpdns.org-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://noobrakib.dpdns.org/)
+[![GitHub](https://img.shields.io/badge/GitHub-r--akib--77-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/r-akib-77)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-noobrakib-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/noobrakib/)
+
+<sub>Dhaka, Bangladesh</sub>
+
+</div>
