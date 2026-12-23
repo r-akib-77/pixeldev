@@ -205,14 +205,14 @@ notch-safe areas; landscape touch keeps the d-pad above the screen edge.
 
 <div align="center">
 
-### 📬 Contact
+### Contact
 
-**Md. Rakibul Hasan** — Full-Stack Developer & Automation Builder
+**Md. Rakibul Hasan** · Full-Stack Developer & Automation Builder
 
-[![Email](https://img.shields.io/badge/Email-rakibulhasanrakib2004%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:rakibulhasanrakib2004@gmail.com)
-[![Portfolio](https://img.shields.io/badge/Portfolio-noobrakib.dpdns.org-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://noobrakib.dpdns.org/)
-[![GitHub](https://img.shields.io/badge/GitHub-r--akib--77-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/r-akib-77)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-noobrakib-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/noobrakib/)
+[![Email](https://img.shields.io/badge/Email-rakibulhasanrakib2004%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:rakibulhasanrakib2004@gmail.com)
+[![Portfolio](https://img.shields.io/badge/Portfolio-noobrakib.dpdns.org-0EA5E9?style=flat-square&logo=googlechrome&logoColor=white)](https://noobrakib.dpdns.org/)
+[![GitHub](https://img.shields.io/badge/GitHub-r--akib--77-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/r-akib-77)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-noobrakib-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/noobrakib/)
 
 <sub>Dhaka, Bangladesh</sub>
 
