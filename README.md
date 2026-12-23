@@ -1,5 +1,12 @@
 # PixelDev — a living pixel-art developer portfolio
 
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript ES6](https://img.shields.io/badge/JavaScript_ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Canvas 2D](https://img.shields.io/badge/Canvas_2D-procedural_art-000000?style=for-the-badge&logo=html5&logoColor=white)
+![No build step](https://img.shields.io/badge/No_build_step-static_files-22C55E?style=for-the-badge)
+![No dependencies](https://img.shields.io/badge/No_dependencies-vanilla-22C55E?style=for-the-badge)
+
 A hand-built, game-style portfolio: you walk around a pixel-art house and night
 garden and "meet" the content as interactive objects. Every panel (About, Skills,
 Projects, Achievements, Blog, Resume, Contact) is opened by walking to a hotspot,
@@ -40,7 +47,7 @@ Hearts/XP/Lv are game decorations, not real stats — noted in the Help modal.
 ## Structure
 
 ```
-2d-portfolio/
+pixeldev/
 ├─ index.html            app skeleton + inline SVG icon library
 ├─ styles/
 │  ├─ main.css           design tokens, controls, panel/modal atoms, toast/tip
@@ -65,6 +72,29 @@ Hearts/XP/Lv are game decorations, not real stats — noted in the Help modal.
 └─ assets/               optional; see "Adding your resume" below
 ```
 
+### How the scripts fit together
+
+```mermaid
+flowchart LR
+    data["data.js<br/>all editable content"]
+    art["art.js<br/>palette · sprites · micro-font"]
+    world["world.js<br/>map · collisions · hotspots"]
+    audio["audio.js<br/>synthesized WebAudio SFX"]
+    game["game.js<br/>loop · camera · particles"]
+    ui["ui.js<br/>HUD · panels · map · touch"]
+    main["main.js<br/>boot · deep links"]
+
+    data --> world
+    art --> world
+    art --> game
+    world --> game
+    game --> ui
+    data --> ui
+    audio --> ui
+    game --> main
+    ui --> main
+```
+
 ### Editing content
 
 Everything the panels show comes from `scripts/data.js` — edit it and refresh.
@@ -77,6 +107,56 @@ Small art tweaks: `scripts/world.js` (furniture, garden, hotspots) and
 `localStorage` keys: `pixeldev.ach.<id>` (in-game achievements, from the
 Achievements panel list), `pixeldev.visits` (sections you have opened), sound
 preference. No server, no analytics, no tracking.
+
+## Testing
+
+No formal suite is checked in and nothing needs to be installed to test by hand.
+
+### Quick smoke checks
+
+| Check | How |
+| --- | --- |
+| Every panel opens & closes | walk the hotspots, or pin views with the deep links below |
+| JS syntax | `node --check scripts/<file>.js` for each script — PowerShell: `Get-ChildItem scripts\*.js \| ForEach-Object { node --check $_.FullName }` |
+| Console stays clean | DevTools console on load, then after opening each panel |
+| Mobile layout | device mode at 430 / 390 / 320 px wide |
+
+### Deep links (pin a view)
+
+| Link | Opens |
+| --- | --- |
+| `?panel=skills` | any panel by nav id — `about`, `skills`, `projects`, `achievements`, `blog`, `resume`, `contact`, … |
+| `?modal=map` | the View Map modal |
+| `?modal=help` | the Help modal |
+
+They are harmless in normal use and make screenshots reproducible.
+
+### Optional: automated browser tests
+
+If you want a real suite later, [Playwright](https://playwright.dev) is the lightest fit: no build step, it tests the shipped page in a real browser.
+
+```bash
+npm i -D @playwright/test
+npx playwright install chromium
+```
+
+```js
+// tests/portfolio.spec.js
+const { test, expect } = require('@playwright/test');
+
+test('deep-linked panel opens', async ({ page }) => {
+  await page.goto('http://localhost:8000/?panel=skills');
+  await expect(page.locator('section.panel.open')).toBeVisible();
+});
+
+test('map modal opens from the HUD', async ({ page }) => {
+  await page.goto('http://localhost:8000/');
+  await page.locator('#btnMap').click();
+  await expect(page.locator('#mapModal')).toHaveClass(/open/);
+});
+```
+
+Serve the folder first (`python -m http.server 8000`), then run `npx playwright test`.
 
 ## Adding your resume
 
